@@ -4,7 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 // models
 use App\Models\User;
@@ -17,13 +21,17 @@ class AuthController extends Controller
             "email" => "required|email",
             "password" => "required",
             "device_name" => "required|string|in:web,mobile",
+            "device_id" => "nullable|uuid",
+            "replace_session" => "sometimes|boolean",
         ]);
 
-        $user = User::with("employee")
-            ->where("email", $request->email)
-            ->first();
+        $credentials = [
+            "email" => $request->input("email"),
+            "password" => $request->input("password"),
+        ];
+        $user = User::where("email", $credentials["email"])->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        if (!$user || !Hash::check($credentials["password"], $user->password)) {
             return response()->json(
                 [
                     "success" => false,
@@ -33,51 +41,153 @@ class AuthController extends Controller
             );
         }
 
-        if ($user->employee && !$user->employee->is_active) {
-            return response()->json(
-                [
-                    "success" => false,
-                    "message" => "Account is not activated.",
-                ],
-                403,
-            );
+        if ($user->role === "employee") {
+            if ($request->input("device_name") !== "mobile") {
+                throw ValidationException::withMessages([
+                    "device_name" => "Employee API login requires a mobile device.",
+                ]);
+            }
+
+            if (!$request->filled("device_id")) {
+                throw ValidationException::withMessages([
+                    "device_id" => "A valid installation UUID is required for Employee mobile login.",
+                ]);
+            }
         }
 
-        $abilities = match ($user->role) {
-            "owner" => ["*"],
-            "admin" => [
-                "manage:products",
-                "manage:purchases",
-                "manage:orders",
-                "manage:attendance",
-            ],
-            "employee" => ["attendance:submit", "attendance:read"],
-            "cashier" => ["pos:submit", "pos:read"],
-            default => [],
-        };
+        $result = DB::transaction(function () use ($request, $credentials, $user) {
+            $user = User::query()->lockForUpdate()->find($user->id);
 
-        $user->tokens()->where("name", $request->device_name)->delete();
+            if (!$user || !Hash::check($credentials["password"], $user->password)) {
+                return response()->json(
+                    [
+                        "success" => false,
+                        "message" => "The provided credentials are incorrect.",
+                    ],
+                    401,
+                );
+            }
 
-        $token = $user->createToken($request->device_name, $abilities)
-            ->plainTextToken;
+            if (
+                $user->role === "employee" &&
+                ($request->input("device_name") !== "mobile" || !$request->filled("device_id"))
+            ) {
+                throw ValidationException::withMessages([
+                    "device_name" => "Employee API login requires a mobile device and installation UUID.",
+                ]);
+            }
+
+            $employee = $user->employee()->lockForUpdate()->first();
+
+            if ($user->role === "employee" && (!$employee || !$employee->is_active)) {
+                return response()->json(
+                    [
+                        "success" => false,
+                        "message" => "Employee account is not active or has no Employee profile.",
+                    ],
+                    403,
+                );
+            }
+
+            $deviceName = $request->input("device_name");
+            $abilities = match ($user->role) {
+                "owner" => ["*"],
+                "admin" => [
+                    "manage:products",
+                    "manage:purchases",
+                    "manage:orders",
+                    "manage:attendance",
+                ],
+                "employee" => ["attendance:submit", "attendance:read"],
+                "cashier" => ["pos:submit", "pos:read"],
+                default => [],
+            };
+
+            if ($user->role === "employee" && $deviceName === "mobile") {
+                $installationId = Str::lower((string) $request->input("device_id"));
+                $tokenName = "mobile:{$installationId}";
+                $activeTokens = $this->activeEmployeeMobileTokens($user);
+                $hasConflictingSession = $activeTokens->get()->contains(
+                    fn($token): bool => $token->name === "mobile" || $token->name !== $tokenName,
+                );
+
+                if ($hasConflictingSession && !$request->boolean("replace_session")) {
+                    return response()->json(
+                        [
+                            "success" => false,
+                            "code" => "ACTIVE_SESSION_EXISTS",
+                            "message" => "Akun sedang digunakan pada perangkat lain.",
+                        ],
+                        409,
+                    );
+                }
+
+                if ($request->boolean("replace_session")) {
+                    $this->employeeMobileTokens($user)->delete();
+                } else {
+                    $user->tokens()->where("name", $tokenName)->delete();
+                }
+            } else {
+                $tokenName = $deviceName;
+                $user->tokens()->where("name", $deviceName)->delete();
+            }
+
+            $token = $user->createToken($tokenName, $abilities)->plainTextToken;
+
+            return [
+                "token" => $token,
+                "user" => $user->load("employee"),
+            ];
+        });
+
+        if ($result instanceof JsonResponse) {
+            return $result;
+        }
 
         return response()->json(
             [
                 "success" => true,
                 "message" => "Login success.",
                 "data" => [
-                    "token" => $token,
+                    "token" => $result["token"],
                     "user" => [
-                        "id" => $user->id,
-                        "username" => $user->username,
-                        "email" => $user->email,
-                        "role" => $user->role,
-                        "employee_info" => $user->employee,
+                        "id" => $result["user"]->id,
+                        "username" => $result["user"]->username,
+                        "email" => $result["user"]->email,
+                        "role" => $result["user"]->role,
+                        "employee_info" => $result["user"]->employee
+                            ? [
+                                "employee_code" => $result["user"]->employee->employee_code,
+                                "full_name" => $result["user"]->employee->full_name,
+                                "position" => $result["user"]->employee->position,
+                            ]
+                            : null,
                     ],
                 ],
             ],
             200,
         );
+    }
+
+    private function employeeMobileTokens(User $user)
+    {
+        return $user->tokens()->where(function ($query): void {
+            $query->where("name", "mobile")->orWhere("name", "like", "mobile:%");
+        });
+    }
+
+    private function activeEmployeeMobileTokens(User $user)
+    {
+        $query = $this->employeeMobileTokens($user)
+            ->where(function ($query): void {
+                $query->whereNull("expires_at")->orWhere("expires_at", ">", now());
+            });
+
+        if (is_numeric(config("sanctum.expiration"))) {
+            $query->where("created_at", ">", now()->subMinutes((int) config("sanctum.expiration")));
+        }
+
+        return $query;
     }
 
     public function logout(Request $request)
