@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "description": "Initial single-store operational settings. Existing settings are preserved on reruns.",
+  "settings": {
+    "id": 1,
+    "operation_mode": "automatic",
+    "manual_is_open": true,
+    "open_time": "08:00:00",
+    "close_time": "22:00:00",
+    "force_closed_until": null,
+    "force_close_reason": null,
+    "force_closed_by_user_id": null,
+    "updated_by_user_id": null
+  }
+}

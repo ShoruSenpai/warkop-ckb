@@ -123,6 +123,26 @@ class SalesReportSummaryTest extends TestCase
         $this->assertSame(1, array_sum($response->json("data.chart.transactions")));
     }
 
+    public function test_top_products_group_by_product_id_and_use_snapshot_for_unlinked_history(): void
+    {
+        $this->insertOrder(1, "completed", "paid", 30000, "2026-11-20 10:00:00");
+        DB::table("order_items")->insert([
+            ["order_id" => 1, "product_id" => 11, "product_name_snapshot" => "Kopi", "quantity" => 1, "unit_price" => 5000, "option_price" => 0, "subtotal" => 5000, "discount_amount" => 0, "final_subtotal" => 5000],
+            ["order_id" => 1, "product_id" => 12, "product_name_snapshot" => "Kopi", "quantity" => 2, "unit_price" => 5000, "option_price" => 0, "subtotal" => 10000, "discount_amount" => 0, "final_subtotal" => 10000],
+            ["order_id" => 1, "product_id" => null, "product_name_snapshot" => "Teh Historis", "quantity" => 3, "unit_price" => 5000, "option_price" => 0, "subtotal" => 15000, "discount_amount" => 0, "final_subtotal" => 15000],
+        ]);
+
+        $products = $this->actingAs($this->user("owner"), "sanctum")
+            ->getJson("/api/reports/sales/summary?period=month&section=top-products")
+            ->assertOk()
+            ->json("data.products");
+
+        $this->assertCount(3, $products);
+        $this->assertSame([null, 12, 11], array_column($products, "product_id"));
+        $this->assertSame([3, 2, 1], array_column($products, "quantity"));
+        $this->assertSame("Teh Historis", $products[0]["name"]);
+    }
+
     public function test_summary_rejects_invalid_period_and_non_admin_roles(): void
     {
         $this->actingAs($this->user("owner"), "sanctum")

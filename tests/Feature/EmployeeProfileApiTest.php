@@ -82,12 +82,15 @@ class EmployeeProfileApiTest extends TestCase
 
         $this->withToken($admin->createToken('web')->plainTextToken)
             ->getJson('/api/employee/profile')
-            ->assertForbidden();
+            ->assertForbidden()
+            ->assertJsonPath('code', 'FORBIDDEN');
     }
 
     public function test_employee_profile_route_requires_authentication(): void
     {
-        $this->getJson('/api/employee/profile')->assertUnauthorized();
+        $this->getJson('/api/employee/profile')
+            ->assertUnauthorized()
+            ->assertJsonPath('error', 'UNAUTHENTICATED');
     }
 
     public function test_employee_profile_has_no_write_endpoint(): void

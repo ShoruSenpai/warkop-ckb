@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "description": "Ordered product categories for Warkop Cak Kebo. Order is the desired display order.",
+  "categories": [
+    "Food - Rice",
+    "Food - Noodles",
+    "Hot Coffee",
+    "Iced Coffee",
+    "Milk Based",
+    "Choco Based",
+    "Tea Family",
+    "Soda & Squash",
+    "Snack",
+    "Other",
+    "Cigarette"
+  ]
+}

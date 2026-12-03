@@ -52,6 +52,11 @@ class Employee extends Model
         return $this->hasMany(Attendance::class, "replacement_for_id");
     }
 
+    public function cashierShifts(): HasMany
+    {
+        return $this->hasMany(CashierShift::class, "cashier_id");
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where("is_active", true);

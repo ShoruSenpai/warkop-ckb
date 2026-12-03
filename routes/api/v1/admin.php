@@ -9,6 +9,10 @@ use App\Http\Controllers\Api\RawMaterialController;
 use App\Http\Controllers\Api\SupplierPurchaseController;
 use App\Http\Controllers\Api\PurchaseReportController;
 use App\Http\Controllers\Api\SalesReportController;
+use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\EmployeeScheduleController;
+use App\Http\Controllers\Api\UserManagementController;
+use App\Http\Controllers\Api\AttendanceReportController;
 
 
 /*
@@ -20,6 +24,33 @@ use App\Http\Controllers\Api\SalesReportController;
 
 Route::middleware('api-role:owner,admin')->group(function () {
 
+    Route::get('/reports/attendance/overview', [AttendanceReportController::class, 'overview']);
+    Route::get('/reports/attendance', [AttendanceReportController::class, 'index']);
+    Route::get('/reports/attendance/{attendance}', [AttendanceReportController::class, 'show'])
+        ->whereNumber('attendance');
+
+    Route::get('/users', [UserManagementController::class, 'index']);
+    Route::get('/users/{user}', [UserManagementController::class, 'show'])->whereNumber('user');
+    Route::get('/employees/inactive', [UserManagementController::class, 'inactiveEmployees']);
+
+    Route::middleware('api-role:owner')->group(function (): void {
+        Route::post('/users', [UserManagementController::class, 'store']);
+        Route::post('/users/{user}/resign', [UserManagementController::class, 'resign'])->whereNumber('user');
+        Route::post('/employees/{employee}/reactivate', [UserManagementController::class, 'reactivate'])->whereNumber('employee');
+    });
+
+    Route::get('/dashboard/employees/today', [DashboardController::class, 'employeesOnDutyToday']);
+
+    Route::get('/employee-schedules', [EmployeeScheduleController::class, 'index']);
+    Route::get('/employee-schedules/{schedule}', [EmployeeScheduleController::class, 'show'])->whereNumber('schedule');
+    Route::get('/employees', [EmployeeScheduleController::class, 'employees']);
+
+    Route::middleware('api-role:owner')->group(function (): void {
+        Route::post('/employee-schedules', [EmployeeScheduleController::class, 'store']);
+        Route::put('/employee-schedules/{schedule}', [EmployeeScheduleController::class, 'update'])->whereNumber('schedule');
+        Route::delete('/employee-schedules/{schedule}', [EmployeeScheduleController::class, 'destroy'])->whereNumber('schedule');
+    });
+
 
     /*
     |--------------------------------------------------------------------------
@@ -28,8 +59,6 @@ Route::middleware('api-role:owner,admin')->group(function () {
     */
 
     Route::controller(CategoryController::class)->group(function () {
-
-        Route::get('/categories', 'index');
 
         // Owner only.
         Route::middleware('api-role:owner')->group(function () {
@@ -48,7 +77,6 @@ Route::middleware('api-role:owner,admin')->group(function () {
     Route::controller(ProductController::class)->group(function () {
 
         // Product CRUD.
-        Route::get('/products', 'index');
         Route::post('/products', 'store');
         Route::get('/products/{product}', 'show');
         Route::put('/products/{product}', 'update');

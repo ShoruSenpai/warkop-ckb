@@ -1,0 +1,59 @@
+{
+    "version": 1,
+    "users": [
+        {
+            "key": "developer",
+            "username": "ShoruSenpai",
+            "email": "shorusenpai@gmail.com",
+            "role": "owner"
+        },
+        {
+            "key": "owner",
+            "username": "owner cihuy",
+            "email": "owner@gmail.com",
+            "role": "owner"
+        },
+        {
+            "key": "admin",
+            "username": "Cici",
+            "email": "cici@gmail.com",
+            "role": "admin"
+        },
+        {
+            "key": "Pricil",
+            "username": "Pricil",
+            "email": "pricil@gmail.com",
+            "role": "employee"
+        },
+        {
+            "key": "Owi",
+            "username": "Owi Goks",
+            "email": "owi@gmail.com",
+            "role": "employee"
+        },
+        {
+            "key": "Ahok",
+            "username": "Ahok",
+            "email": "ahok@gmail.com",
+            "role": "employee"
+        },
+        {
+            "key": "cashier_main",
+            "username": "Cashier Account",
+            "email": "kasir@gmail.com",
+            "role": "cashier"
+        },
+        {
+            "key": "cashier_cece",
+            "username": "Cece Kasir",
+            "email": "caca01@gmail.com",
+            "role": "cashier"
+        },
+        {
+            "key": "cashier_barudak",
+            "username": "Barudak Kasir",
+            "email": "barudak@gmail.com",
+            "role": "cashier"
+        }
+    ]
+}

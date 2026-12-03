@@ -57,7 +57,9 @@ class PurchaseReportController extends Controller
     public function summary(Request $request)
     {
         $filters = $request->validate([
-            "period" => "sometimes|in:week,month,year",
+            "period" => "sometimes|in:week,month,year,custom",
+            "start_date" => "required_if:period,custom|date_format:Y-m-d",
+            "end_date" => "required_if:period,custom|date_format:Y-m-d|after_or_equal:start_date",
             "chart_period" => "sometimes|in:month,year",
             "section" => "sometimes|in:all,overview,metrics,chart",
         ]);
@@ -67,7 +69,7 @@ class PurchaseReportController extends Controller
 
         if (in_array($section, ["all", "overview", "metrics"], true)) {
             $period = $filters["period"] ?? "month";
-            [$from, $to] = $this->periodRange($period);
+            [$from, $to] = $this->periodRange($period, $filters);
 
             $purchases = $this->purchasesForPeriod($from, $to);
             $metrics = $this->purchaseMetrics($purchases);
@@ -153,9 +155,13 @@ class PurchaseReportController extends Controller
         ]);
     }
 
-    private function periodRange(string $period): array
+    private function periodRange(string $period, array $filters = []): array
     {
         $today = Carbon::today("Asia/Jakarta");
+
+        if ($period === "custom") {
+            return [$filters["start_date"], $filters["end_date"]];
+        }
 
         $from = match ($period) {
             "week" => $today->copy()->subDays(6),
@@ -173,13 +179,20 @@ class PurchaseReportController extends Controller
 
     private function purchaseMetrics(Builder $purchases): array
     {
-        $total = (clone $purchases)->sum("total_cost");
-        $invoiceCount = (clone $purchases)->count();
+        $totals = (clone $purchases)
+            ->selectRaw(
+                "COALESCE(SUM(total_cost), 0) AS total_purchases, COUNT(*) AS invoice_count, COALESCE(SUM(CASE WHEN status = ? THEN total_cost ELSE 0 END), 0) AS received_total, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS received_count",
+                ["received", "received"],
+            )
+            ->first();
+        $total = (int) $totals->total_purchases;
+        $invoiceCount = (int) $totals->invoice_count;
 
         return [
-            "total_purchases" => (int) $total,
+            "total_purchases" => $total,
+            "received_total" => (int) $totals->received_total,
             "invoice_count" => $invoiceCount,
-            "received_count" => (clone $purchases)->where("status", "received")->count(),
+            "received_count" => (int) $totals->received_count,
             "average_purchase" => $invoiceCount ? (int) round($total / $invoiceCount) : 0,
         ];
     }

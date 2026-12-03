@@ -1,0 +1,1046 @@
+{
+    "version": 1,
+    "description": "Maintained product catalog. Source photo and original section are retained as provenance metadata.",
+    "products": [
+        {
+            "category": "Food - Rice",
+            "name": "NASI TELUR KRITING",
+            "description": "Telur Dadar di Goreng Kering + Bawang Dan Cabe",
+            "base_price": 10000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "SERBA SERBI NASI",
+                "photo": "IMG-20261120-WA0012.jpg"
+            }
+        },
+        {
+            "category": "Food - Rice",
+            "name": "NASI TELUR CEPLOK",
+            "description": "Bumbu Kecap dengan Bawang Putih",
+            "base_price": 10000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "SERBA SERBI NASI",
+                "photo": "IMG-20261120-WA0012.jpg"
+            }
+        },
+        {
+            "category": "Food - Rice",
+            "name": "NASI GORENG DAUN JERUK",
+            "description": "Bumbu rahasia tanpa saus kecap + daun jeruk + telur",
+            "base_price": 15000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "SERBA SERBI NASI",
+                "photo": "IMG-20261120-WA0012.jpg"
+            }
+        },
+        {
+            "category": "Food - Rice",
+            "name": "NASI GORENG JAWA",
+            "description": "Bumbu rahasia + saus kecap + nasi + telur",
+            "base_price": 15000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "SERBA SERBI NASI",
+                "photo": "IMG-20261120-WA0012.jpg"
+            }
+        },
+        {
+            "category": "Food - Rice",
+            "name": "NASI AYAM LAVA",
+            "description": "nasi + ayam krispy + saus lava pedas menyala",
+            "base_price": 15000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "BARU WAJIB COBA",
+                "photo": "IMG-20261120-WA0012.jpg"
+            }
+        },
+        {
+            "category": "Food - Rice",
+            "name": "NASI AYAM REMPAH",
+            "description": "nasi + ayam goreng + bumbu rempah",
+            "base_price": 15000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "BARU WAJIB COBA",
+                "photo": "IMG-20261120-WA0012.jpg"
+            }
+        },
+        {
+            "category": "Food - Rice",
+            "name": "NASI LALAPAN AYAM",
+            "description": "nasi + ayam goreng + sambal + sayur",
+            "base_price": 15000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "BARU WAJIB COBA",
+                "photo": "IMG-20261120-WA0012.jpg"
+            }
+        },
+        {
+            "category": "Food - Rice",
+            "name": "NASI AYAM BAKAR",
+            "description": "nasi + ayam bakar + sambal + sayur",
+            "base_price": 15000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "BARU WAJIB COBA",
+                "photo": "IMG-20261120-WA0012.jpg"
+            }
+        },
+        {
+            "category": "Food - Rice",
+            "name": "NASI AYAM BETUTU",
+            "description": "nasi + ayam betutu khas Bali + sambal mbe",
+            "base_price": 15000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "BARU WAJIB COBA",
+                "photo": "IMG-20261120-WA0012.jpg"
+            }
+        },
+        {
+            "category": "Food - Rice",
+            "name": "NASI LILIT",
+            "description": "nasi + sate lilit khas Bali + sambal mbe",
+            "base_price": 15000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "BARU WAJIB COBA",
+                "photo": "IMG-20261120-WA0012.jpg"
+            }
+        },
+        {
+            "category": "Food - Noodles",
+            "name": "INDOMIE TELUR + ES TEH",
+            "description": "GORENG/KUAH",
+            "base_price": 15000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "INDOMIE",
+                "photo": "Screenshot 2026-12-01 004406.jpg"
+            }
+        },
+        {
+            "category": "Food - Noodles",
+            "name": "INDOMIE + TELUR",
+            "description": "GORENG/KUAH",
+            "base_price": 13000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "INDOMIE",
+                "photo": "Screenshot 2026-12-01 004406.jpg"
+            }
+        },
+        {
+            "category": "Food - Noodles",
+            "name": "INDOMIE POLOS",
+            "description": "GORENG/KUAH",
+            "base_price": 9000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "INDOMIE",
+                "photo": "Screenshot 2026-12-01 004406.jpg"
+            }
+        },
+        {
+            "category": "Food - Noodles",
+            "name": "MIE NYEMEK KEBO",
+            "description": null,
+            "base_price": 15000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "MIE NYEMEK",
+                "photo": "Screenshot 2026-12-01 004406.jpg"
+            }
+        },
+        {
+            "category": "Hot Coffee",
+            "name": "KOPI HITAM KLIMIS",
+            "description": null,
+            "base_price": 8000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "KOPI-KOPI",
+                "photo": "IMG-20261120-WA0009.jpg"
+            }
+        },
+        {
+            "category": "Hot Coffee",
+            "name": "KOPI HITAM KRIBO",
+            "description": null,
+            "base_price": 8000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "KOPI-KOPI",
+                "photo": "IMG-20261120-WA0009.jpg"
+            }
+        },
+        {
+            "category": "Hot Coffee",
+            "name": "KOPI JHOS ARANG",
+            "description": null,
+            "base_price": 8000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "KOPI-KOPI",
+                "photo": "IMG-20261120-WA0009.jpg"
+            }
+        },
+        {
+            "category": "Hot Coffee",
+            "name": "TUBRUK ARABICA",
+            "description": null,
+            "base_price": 9000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "KOPI-KOPI",
+                "photo": "IMG-20261120-WA0009.jpg"
+            }
+        },
+        {
+            "category": "Hot Coffee",
+            "name": "TUBRUK ROBUSTA SUSU",
+            "description": null,
+            "base_price": 9000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "KOPI-KOPI",
+                "photo": "IMG-20261120-WA0009.jpg"
+            }
+        },
+        {
+            "category": "Hot Coffee",
+            "name": "TUBRUK ARABICA SUSU",
+            "description": null,
+            "base_price": 10000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "KOPI-KOPI",
+                "photo": "IMG-20261120-WA0009.jpg"
+            }
+        },
+        {
+            "category": "Hot Coffee",
+            "name": "KOPI COKLAT",
+            "description": null,
+            "base_price": 10000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "KOPI-KOPI",
+                "photo": "IMG-20261120-WA0009.jpg"
+            }
+        },
+        {
+            "category": "Hot Coffee",
+            "name": "ROBUSTA SUSU SEGAR",
+            "description": "AUTHENTIC CAK KEBO",
+            "base_price": 11000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "KOPI-KOPI",
+                "photo": "IMG-20261120-WA0009.jpg"
+            }
+        },
+        {
+            "category": "Hot Coffee",
+            "name": "V DRIP ROBUSTA",
+            "description": null,
+            "base_price": 11000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "KOPI-KOPI",
+                "photo": "IMG-20261120-WA0009.jpg"
+            }
+        },
+        {
+            "category": "Hot Coffee",
+            "name": "V DRIP ROBUSTA SUSU",
+            "description": null,
+            "base_price": 12000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "KOPI-KOPI",
+                "photo": "IMG-20261120-WA0009.jpg"
+            }
+        },
+        {
+            "category": "Hot Coffee",
+            "name": "V DRIP ARABICA",
+            "description": null,
+            "base_price": 12000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "KOPI-KOPI",
+                "photo": "IMG-20261120-WA0009.jpg"
+            }
+        },
+        {
+            "category": "Hot Coffee",
+            "name": "V DRIP ARABICA SUSU",
+            "description": null,
+            "base_price": 13000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "KOPI-KOPI",
+                "photo": "IMG-20261120-WA0009.jpg"
+            }
+        },
+        {
+            "category": "Hot Coffee",
+            "name": "ROBUSTA BASE AMERICANO",
+            "description": null,
+            "base_price": 13000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "AMERICANO SQUAD",
+                "photo": "IMG-20261120-WA0009.jpg"
+            }
+        },
+        {
+            "category": "Hot Coffee",
+            "name": "SWEET HONEY AMERICANO",
+            "description": null,
+            "base_price": 18000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "AMERICANO SQUAD",
+                "photo": "IMG-20261120-WA0009.jpg"
+            }
+        },
+        {
+            "category": "Hot Coffee",
+            "name": "LEMONADE AMERICANO",
+            "description": null,
+            "base_price": 18000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "AMERICANO SQUAD",
+                "photo": "IMG-20261120-WA0009.jpg"
+            }
+        },
+        {
+            "category": "Hot Coffee",
+            "name": "COCONUT SUMMER AMERICANO",
+            "description": null,
+            "base_price": 18000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "AMERICANO SQUAD",
+                "photo": "IMG-20261120-WA0009.jpg"
+            }
+        },
+        {
+            "category": "Iced Coffee",
+            "name": "ES KOPI SUSU ORIGINAL",
+            "description": null,
+            "base_price": 14000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "ES KOPI SUSU",
+                "photo": "Screenshot 2026-12-01 004348.jpg"
+            }
+        },
+        {
+            "category": "Iced Coffee",
+            "name": "ES KOPI SUSU VANILLA",
+            "description": null,
+            "base_price": 15000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "ES KOPI SUSU",
+                "photo": "Screenshot 2026-12-01 004348.jpg"
+            }
+        },
+        {
+            "category": "Iced Coffee",
+            "name": "ES KOPI SUSU GULA AREN",
+            "description": null,
+            "base_price": 15000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "ES KOPI SUSU",
+                "photo": "Screenshot 2026-12-01 004348.jpg"
+            }
+        },
+        {
+            "category": "Iced Coffee",
+            "name": "ES KOPI SUSU SALT CARAMEL",
+            "description": "BARU",
+            "base_price": 16000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "ES KOPI SUSU",
+                "photo": "Screenshot 2026-12-01 004348.jpg"
+            }
+        },
+        {
+            "category": "Iced Coffee",
+            "name": "ES KOPI SUSU BUTTERSCOTH",
+            "description": null,
+            "base_price": 16000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "ES KOPI SUSU",
+                "photo": "Screenshot 2026-12-01 004348.jpg"
+            }
+        },
+        {
+            "category": "Iced Coffee",
+            "name": "ES KOPI SUSU MATCHA",
+            "description": null,
+            "base_price": 16000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "ES KOPI SUSU",
+                "photo": "Screenshot 2026-12-01 004348.jpg"
+            }
+        },
+        {
+            "category": "Iced Coffee",
+            "name": "ES KOPI SUSU POP CORN",
+            "description": null,
+            "base_price": 16000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "ES KOPI SUSU",
+                "photo": "Screenshot 2026-12-01 004348.jpg"
+            }
+        },
+        {
+            "category": "Iced Coffee",
+            "name": "MATCHA COFFEE",
+            "description": "Matcha Powder + Milk + Espresso",
+            "base_price": 16000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "KELUARGA MATCHA ICE",
+                "photo": "IMG-20261120-WA0010.jpg"
+            }
+        },
+        {
+            "category": "Milk Based",
+            "name": "THAI TEA",
+            "description": null,
+            "base_price": 8000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "VARIAN TEH",
+                "photo": "IMG-20261120-WA0011.jpg"
+            }
+        },
+        {
+            "category": "Milk Based",
+            "name": "AUTHENTIC MATCHA",
+            "description": "Pure Matcha Powder + Milk + Creamer",
+            "base_price": 18000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "KELUARGA MATCHA ICE",
+                "photo": "IMG-20261120-WA0010.jpg"
+            }
+        },
+        {
+            "category": "Milk Based",
+            "name": "MATCHA LATTE",
+            "description": "Matcha Powder + Steam Milk",
+            "base_price": 13000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "KELUARGA MATCHA ICE",
+                "photo": "IMG-20261120-WA0010.jpg"
+            }
+        },
+        {
+            "category": "Milk Based",
+            "name": "YAK BERRY",
+            "description": "Yakult + Syrup Strawberry + Susu",
+            "base_price": 13000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "YAKULT SERIES",
+                "photo": "IMG-20261120-WA0010.jpg"
+            }
+        },
+        {
+            "category": "Milk Based",
+            "name": "YAK LECI",
+            "description": "Yakult + Syrup Leci + Susu",
+            "base_price": 13000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "YAKULT SERIES",
+                "photo": "IMG-20261120-WA0010.jpg"
+            }
+        },
+        {
+            "category": "Milk Based",
+            "name": "YAK LEMON",
+            "description": "Yakult + Lemon + Susu",
+            "base_price": 13000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "YAKULT SERIES",
+                "photo": "IMG-20261120-WA0010.jpg"
+            }
+        },
+        {
+            "category": "Milk Based",
+            "name": "MILKSHAKE OREO",
+            "description": null,
+            "base_price": 13000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "MILKSHAKE",
+                "photo": "Screenshot 2026-12-01 004348.jpg"
+            }
+        },
+        {
+            "category": "Milk Based",
+            "name": "MILKSHAKE REGAL",
+            "description": null,
+            "base_price": 13000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "MILKSHAKE",
+                "photo": "Screenshot 2026-12-01 004348.jpg"
+            }
+        },
+        {
+            "category": "Milk Based",
+            "name": "MILKSHAKE STRAWBERRY",
+            "description": null,
+            "base_price": 13000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "MILKSHAKE",
+                "photo": "Screenshot 2026-12-01 004348.jpg"
+            }
+        },
+        {
+            "category": "Milk Based",
+            "name": "MILKSHAKE TARO",
+            "description": null,
+            "base_price": 13000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "MILKSHAKE",
+                "photo": "Screenshot 2026-12-01 004348.jpg"
+            }
+        },
+        {
+            "category": "Choco Based",
+            "name": "CHOCO BANANA ICE",
+            "description": null,
+            "base_price": 13000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "POWDER BASE",
+                "photo": "IMG-20261120-WA0011.jpg"
+            }
+        },
+        {
+            "category": "Choco Based",
+            "name": "CHOCO BERRY ICE",
+            "description": null,
+            "base_price": 13000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "POWDER BASE",
+                "photo": "IMG-20261120-WA0011.jpg"
+            }
+        },
+        {
+            "category": "Choco Based",
+            "name": "COKLAT ICE",
+            "description": null,
+            "base_price": 13000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "POWDER BASE",
+                "photo": "IMG-20261120-WA0011.jpg"
+            }
+        },
+        {
+            "category": "Tea Family",
+            "name": "TEH LEMON",
+            "description": null,
+            "base_price": 8000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "VARIAN TEH",
+                "photo": "IMG-20261120-WA0011.jpg"
+            }
+        },
+        {
+            "category": "Tea Family",
+            "name": "TEH LECI",
+            "description": null,
+            "base_price": 8000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "VARIAN TEH",
+                "photo": "IMG-20261120-WA0011.jpg"
+            }
+        },
+        {
+            "category": "Tea Family",
+            "name": "TEH MANIS",
+            "description": null,
+            "base_price": 7000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "VARIAN TEH",
+                "photo": "IMG-20261120-WA0011.jpg"
+            }
+        },
+        {
+            "category": "Soda & Squash",
+            "name": "LERRY SQUASH",
+            "description": "Lemon + Syrup Strawberry + Soda",
+            "base_price": 13000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "SPARKLING SODA",
+                "photo": "IMG-20261120-WA0010.jpg"
+            }
+        },
+        {
+            "category": "Soda & Squash",
+            "name": "LEMINT SQUASH",
+            "description": "Lemon + Syrup Mint + Soda",
+            "base_price": 13000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "SPARKLING SODA",
+                "photo": "IMG-20261120-WA0010.jpg"
+            }
+        },
+        {
+            "category": "Soda & Squash",
+            "name": "MONCY SQUASH",
+            "description": "Lemon + Syrup Lecy + Soda",
+            "base_price": 13000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "SPARKLING SODA",
+                "photo": "IMG-20261120-WA0010.jpg"
+            }
+        },
+        {
+            "category": "Soda & Squash",
+            "name": "JOSHUA",
+            "description": "MIND YOUR HEALTH",
+            "base_price": 9000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "POWDER BASE",
+                "photo": "IMG-20261120-WA0011.jpg"
+            }
+        },
+        {
+            "category": "Snack",
+            "name": "TAHU KRIUK BALADO",
+            "description": null,
+            "base_price": 13000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "YANG TAHU TAHU AJA",
+                "photo": "Screenshot 2026-12-01 004420.jpg"
+            }
+        },
+        {
+            "category": "Snack",
+            "name": "TAHU CIRENG",
+            "description": null,
+            "base_price": 13000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "YANG TAHU TAHU AJA",
+                "photo": "Screenshot 2026-12-01 004420.jpg"
+            }
+        },
+        {
+            "category": "Snack",
+            "name": "TAHU WALIK ( SMALL )",
+            "description": null,
+            "base_price": 12000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "YANG TAHU TAHU AJA",
+                "photo": "Screenshot 2026-12-01 004420.jpg"
+            }
+        },
+        {
+            "category": "Snack",
+            "name": "TAHU WALIK ( MEDIUM )",
+            "description": null,
+            "base_price": 16000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "YANG TAHU TAHU AJA",
+                "photo": "Screenshot 2026-12-01 004420.jpg"
+            }
+        },
+        {
+            "category": "Snack",
+            "name": "TAHU WALIK ( LARGE ) + FREE ES TEH",
+            "description": null,
+            "base_price": 20000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "YANG TAHU TAHU AJA",
+                "photo": "Screenshot 2026-12-01 004420.jpg"
+            }
+        },
+        {
+            "category": "Snack",
+            "name": "TELA TELA",
+            "description": null,
+            "base_price": 10000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "SNACK NGENYANGIN",
+                "photo": "Screenshot 2026-12-01 004420.jpg"
+            }
+        },
+        {
+            "category": "Snack",
+            "name": "KENTANG",
+            "description": null,
+            "base_price": 10000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "SNACK NGENYANGIN",
+                "photo": "Screenshot 2026-12-01 004420.jpg"
+            }
+        },
+        {
+            "category": "Snack",
+            "name": "NUGGET",
+            "description": null,
+            "base_price": 10000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "SNACK NGENYANGIN",
+                "photo": "Screenshot 2026-12-01 004420.jpg"
+            }
+        },
+        {
+            "category": "Snack",
+            "name": "SOSIS",
+            "description": null,
+            "base_price": 10000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "SNACK NGENYANGIN",
+                "photo": "Screenshot 2026-12-01 004420.jpg"
+            }
+        },
+        {
+            "category": "Snack",
+            "name": "LUMPIA UBI ORIGINAL",
+            "description": null,
+            "base_price": 12000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "SNACK NGENYANGIN",
+                "photo": "Screenshot 2026-12-01 004420.jpg"
+            }
+        },
+        {
+            "category": "Snack",
+            "name": "LUMPIA UBI KEJU",
+            "description": "BARU",
+            "base_price": 12000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "SNACK NGENYANGIN",
+                "photo": "Screenshot 2026-12-01 004420.jpg"
+            }
+        },
+        {
+            "category": "Snack",
+            "name": "SATE LILIT ALA BALI",
+            "description": "BARU",
+            "base_price": 12000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "SNACK NGENYANGIN",
+                "photo": "Screenshot 2026-12-01 004420.jpg"
+            }
+        },
+        {
+            "category": "Snack",
+            "name": "TOAST KEJU",
+            "description": null,
+            "base_price": 13000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "SNACK NGENYANGIN",
+                "photo": "Screenshot 2026-12-01 004420.jpg"
+            }
+        },
+        {
+            "category": "Snack",
+            "name": "TOAST COKLAT",
+            "description": null,
+            "base_price": 13000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "SNACK NGENYANGIN",
+                "photo": "Screenshot 2026-12-01 004420.jpg"
+            }
+        },
+        {
+            "category": "Snack",
+            "name": "MIX PLATTER",
+            "description": "KETANG, NUGGET, SOSIS",
+            "base_price": 20000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "SNACK NGENYANGIN",
+                "photo": "Screenshot 2026-12-01 004420.jpg"
+            }
+        },
+        {
+            "category": "Other",
+            "name": "KOPI JAHE",
+            "description": null,
+            "base_price": 8000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "KOPI-KOPI & TRADISIONAL",
+                "photo": "IMG-20261120-WA0009.jpg"
+            }
+        },
+        {
+            "category": "Other",
+            "name": "TEH JAHE",
+            "description": null,
+            "base_price": 8000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "VARIAN TEH & TRADISIONAL",
+                "photo": "IMG-20261120-WA0011.jpg"
+            }
+        },
+        {
+            "category": "Other",
+            "name": "WEDANG COR",
+            "description": null,
+            "base_price": 10000,
+            "is_recommended": true,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "TRADISIONAL",
+                "photo": "IMG-20261120-WA0011.jpg"
+            }
+        },
+        {
+            "category": "Other",
+            "name": "SUSU JAHE",
+            "description": null,
+            "base_price": 9000,
+            "is_recommended": false,
+            "status": "available",
+            "is_placeholder": false,
+            "source": {
+                "menu_section": "TRADISIONAL",
+                "photo": "IMG-20261120-WA0011.jpg"
+            }
+        },
+        {
+            "category": "Cigarette",
+            "name": "SAMPOERNA A MILD 16 BATANG",
+            "description": "Produk contoh. Verifikasi ketersediaan, isi kemasan, dan harga toko sebelum diaktifkan.",
+            "base_price": 48000,
+            "is_recommended": false,
+            "status": "disabled",
+            "is_placeholder": true,
+            "source": {
+                "menu_section": "CIGARETTE SAMPLE - VERIFY BEFORE USE",
+                "photo": null
+            }
+        },
+        {
+            "category": "Cigarette",
+            "name": "GUDANG GARAM SURYA 12 BATANG",
+            "description": "Produk contoh. Verifikasi ketersediaan, isi kemasan, dan harga toko sebelum diaktifkan.",
+            "base_price": 42000,
+            "is_recommended": false,
+            "status": "disabled",
+            "is_placeholder": true,
+            "source": {
+                "menu_section": "CIGARETTE SAMPLE - VERIFY BEFORE USE",
+                "photo": null
+            }
+        },
+        {
+            "category": "Cigarette",
+            "name": "DJARUM SUPER 12 BATANG",
+            "description": "Produk contoh. Verifikasi ketersediaan, isi kemasan, dan harga toko sebelum diaktifkan.",
+            "base_price": 26000,
+            "is_recommended": false,
+            "status": "disabled",
+            "is_placeholder": true,
+            "source": {
+                "menu_section": "CIGARETTE SAMPLE - VERIFY BEFORE USE",
+                "photo": null
+            }
+        }
+    ]
+}

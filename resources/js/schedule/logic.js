@@ -141,9 +141,9 @@ export function validateSchedule(
     if (
         payload.start_time &&
         payload.end_time &&
-        payload.end_time <= payload.start_time
+        payload.end_time === payload.start_time
     ) {
-        errors.end_time = "Jam selesai harus setelah jam mulai.";
+        errors.end_time = "Jam selesai tidak boleh sama dengan jam mulai.";
     }
 
     return errors;

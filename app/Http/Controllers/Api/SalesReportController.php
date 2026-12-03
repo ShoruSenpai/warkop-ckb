@@ -568,14 +568,15 @@ class SalesReportController extends Controller
             ->where("orders.transaction_time", ">=", $this->databaseBoundary($from))
             ->where("orders.transaction_time", "<", $this->databaseBoundary($until))
             ->selectRaw(
-                "order_items.product_name_snapshot AS name, SUM(order_items.quantity) AS quantity, SUM(order_items.final_subtotal) AS revenue",
+                "CASE WHEN order_items.product_id IS NULL THEN 'snapshot:' || order_items.product_name_snapshot ELSE 'product:' || CAST(order_items.product_id AS VARCHAR) END AS product_key, MAX(order_items.product_id) AS product_id, MAX(order_items.product_name_snapshot) AS name, SUM(order_items.quantity) AS quantity, SUM(order_items.final_subtotal) AS revenue",
             )
-            ->groupBy("order_items.product_name_snapshot")
+            ->groupBy("product_key")
             ->orderByDesc("quantity")
             ->orderByDesc("revenue")
             ->limit(5)
             ->get()
             ->map(fn ($product) => [
+                "product_id" => $product->product_id === null ? null : (int) $product->product_id,
                 "name" => $product->name,
                 "quantity" => (int) $product->quantity,
                 "revenue" => (int) $product->revenue,

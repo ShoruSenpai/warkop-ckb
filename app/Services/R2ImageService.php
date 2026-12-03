@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\AttendanceImageUploadException;
 use Carbon\CarbonInterface;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
@@ -93,12 +94,11 @@ class R2ImageService
                 "object_key" => $path,
                 "operation_id" => $operationId,
                 "exception" => $exception::class,
-                "message" => $exception->getMessage(),
             ]);
 
             $this->cleanupService->deleteOrQueue($path, $operationId);
 
-            throw new RuntimeException("Attendance image upload failed.", 0, $exception);
+            throw new AttendanceImageUploadException("Attendance image upload failed.", 0, $exception);
         }
 
         return $path;
@@ -109,7 +109,7 @@ class R2ImageService
      */
     public function delete(string $path): void
     {
-        Storage::disk("r2")->delete($path);
+        $this->cleanupService->deleteOrQueue($path, (string) Str::uuid());
     }
 
     private function applyAttendanceWatermark(

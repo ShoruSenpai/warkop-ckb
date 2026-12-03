@@ -56,7 +56,7 @@ test("schedule filters match employee name and position without mutating source 
     assert.equal(schedules.length, 2);
 });
 
-test("schedule validation rejects overnight times and unknown or inactive employees", () => {
+test("schedule validation accepts overnight times and rejects unknown or inactive employees", () => {
     const employees = [
         { id: 1, full_name: "Ayu", position: "Barista", is_active: true },
         { id: 2, full_name: "Bima", position: "Cashier", is_active: false },
@@ -72,10 +72,7 @@ test("schedule validation rejects overnight times and unknown or inactive employ
         employees,
     );
 
-    assert.deepEqual(errors, {
-        employee_id: "Pilih karyawan aktif.",
-        end_time: "Jam selesai harus setelah jam mulai.",
-    });
+    assert.deepEqual(errors, { employee_id: "Pilih karyawan aktif." });
     assert.deepEqual(
         validateSchedule(
             {
@@ -88,5 +85,19 @@ test("schedule validation rejects overnight times and unknown or inactive employ
             employees,
         ),
         { employee_id: "Pilih karyawan aktif." },
+    );
+
+    assert.deepEqual(
+        validateSchedule(
+            {
+                employee_id: 1,
+                shift_name: "Malam",
+                schedule_date: "2026-11-24",
+                start_time: "22:00",
+                end_time: "22:00",
+            },
+            employees,
+        ),
+        { end_time: "Jam selesai tidak boleh sama dengan jam mulai." },
     );
 });

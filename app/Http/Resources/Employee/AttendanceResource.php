@@ -4,7 +4,7 @@ namespace App\Http\Resources\Employee;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 
 class AttendanceResource extends JsonResource
 {
@@ -19,7 +19,13 @@ class AttendanceResource extends JsonResource
             "status" => $this->status,
             "latitude" => $this->latitude,
             "longitude" => $this->longitude,
-            "selfie_image_url" => Storage::disk("r2")->url($this->selfie_image_url),
+            "selfie_image_url" => $this->selfie_image_url
+                ? URL::temporarySignedRoute(
+                    "api.employee.attendances.selfie",
+                    now()->addMinutes(30),
+                    ["attendance" => $this->id],
+                )
+                : null,
             "is_verified_by_admin" => (bool) $this->is_verified_by_admin,
             "employee" => $this->whenLoaded("employee", fn (): array => [
                 "employee_code" => $this->employee->employee_code,

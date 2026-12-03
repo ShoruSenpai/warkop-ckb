@@ -36,25 +36,37 @@
         const formatTransactions = (value) =>
             new Intl.NumberFormat("id-ID").format(Number(value) || 0);
         const currencyChart = configuration.metric !== "transactions";
+        const datasets = Array.isArray(configuration.datasets)
+            ? configuration.datasets.map((dataset) => ({
+                  label: dataset.label,
+                  data: dataset.data,
+                  borderColor: dataset.color,
+                  backgroundColor: dataset.color,
+                  pointBackgroundColor: dataset.color,
+                  pointBorderColor: "#ffffff",
+                  borderWidth: 2,
+                  pointRadius: 2.5,
+                  tension: 0.28,
+                  fill: false,
+              }))
+            : [{
+                  label: configuration.label,
+                  data: configuration.values,
+                  borderColor: "#142747",
+                  backgroundColor: "rgba(73, 107, 154, 0.14)",
+                  pointBackgroundColor: "#ffffff",
+                  pointBorderColor: "#142747",
+                  borderWidth: 2,
+                  pointRadius: 2.5,
+                  tension: 0.28,
+                  fill: true,
+              }];
 
         new Chart(canvas, {
             type: configuration.type,
             data: {
                 labels: configuration.labels,
-                datasets: [
-                    {
-                        label: configuration.label,
-                        data: configuration.values,
-                        borderColor: "#142747",
-                        backgroundColor: "rgba(73, 107, 154, 0.14)",
-                        pointBackgroundColor: "#ffffff",
-                        pointBorderColor: "#142747",
-                        borderWidth: 2,
-                        pointRadius: 2.5,
-                        tension: 0.28,
-                        fill: true,
-                    },
-                ],
+                datasets,
             },
             options: {
                 responsive: true,
@@ -66,7 +78,11 @@
                     },
                 },
                 plugins: {
-                    legend: { display: false },
+                    legend: {
+                        display: Array.isArray(configuration.datasets),
+                        position: "bottom",
+                        labels: { color: "#596579", usePointStyle: true, boxWidth: 8, font: { size: 9 } },
+                    },
                     tooltip: { enabled: false },
                 },
                 scales: {

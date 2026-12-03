@@ -192,6 +192,65 @@ class SupplierPurchaseStoreTest extends TestCase
         $this->assertSame(["pending", "received"], $statuses);
     }
 
+    public function test_purchase_summary_exposes_received_total_without_changing_legacy_total(): void
+    {
+        foreach (["pending" => 12000, "received" => 18000] as $status => $total) {
+            DB::table("supplier_purchases")->insert([
+                "invoice_number" => "SUMMARY-{$status}",
+                "supplier_name" => "Supplier",
+                "total_cost" => $total,
+                "purchase_date" => now()->toDateString(),
+                "status" => $status,
+                "created_at" => now(),
+                "updated_at" => now(),
+            ]);
+        }
+
+        foreach (["week", "month", "year"] as $period) {
+            $response = app(PurchaseReportController::class)->summary(
+                Request::create(
+                    "/api/reports/purchases/summary?period={$period}&section=metrics",
+                    "GET",
+                ),
+            );
+
+            $metrics = $response->getData(true)["data"]["metrics"];
+            $this->assertSame(30000, $metrics["total_purchases"]);
+            $this->assertSame(18000, $metrics["received_total"]);
+            $this->assertSame(1, $metrics["received_count"]);
+        }
+    }
+
+    public function test_purchase_summary_accepts_custom_dates_for_a_shared_dashboard_kpi_period(): void
+    {
+        foreach ([
+            ["CUSTOM-OLD", "2026-11-01", "received", 4000],
+            ["CUSTOM-IN", now()->toDateString(), "received", 7000],
+            ["CUSTOM-PENDING", now()->toDateString(), "pending", 9000],
+        ] as [$invoice, $date, $status, $total]) {
+            DB::table("supplier_purchases")->insert([
+                "invoice_number" => $invoice,
+                "supplier_name" => "Supplier",
+                "total_cost" => $total,
+                "purchase_date" => $date,
+                "status" => $status,
+                "created_at" => now(),
+                "updated_at" => now(),
+            ]);
+        }
+
+        $response = app(PurchaseReportController::class)->summary(
+            Request::create("/api/reports/purchases/summary", "GET", [
+                "period" => "custom",
+                "start_date" => "2026-11-20",
+                "end_date" => now()->toDateString(),
+                "section" => "metrics",
+            ]),
+        );
+
+        $this->assertSame(7000, $response->getData(true)["data"]["metrics"]["received_total"]);
+    }
+
     public function test_purchase_pdf_uses_existing_summary_and_history_rules(): void
     {
         Pdf::fake();

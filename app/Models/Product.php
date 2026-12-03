@@ -42,4 +42,9 @@ class Product extends Model
     {
         return $this->hasMany(ProductRecipe::class, "product_id");
     }
+
+    public function optionGroups()
+    {
+        return $this->hasMany(ProductOptionGroup::class, "product_id");
+    }
 }

@@ -2,14 +2,14 @@
 
 namespace App\Jobs;
 
+use App\Exceptions\R2ObjectStillReferencedException;
+use App\Services\R2ImageCleanupService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
-use RuntimeException;
 use Throwable;
 
 class DeleteR2ObjectJob implements ShouldQueue
@@ -18,6 +18,8 @@ class DeleteR2ObjectJob implements ShouldQueue
 
     public int $tries = 12;
 
+    public int $timeout = 60;
+
     public array $backoff = [60, 300, 900, 1800, 3600, 10800];
 
     public function __construct(
@@ -25,22 +27,21 @@ class DeleteR2ObjectJob implements ShouldQueue
         public string $operationId,
     ) {}
 
-    public function handle(): void
+    public function handle(R2ImageCleanupService $cleanupService): void
     {
         try {
-            $disk = Storage::disk("r2");
-            $disk->delete($this->path);
-
-            if ($disk->exists($this->path)) {
-                throw new RuntimeException("R2 object remains after retry deletion.");
-            }
+            $cleanupService->deleteIfUnreferenced($this->path);
+        } catch (R2ObjectStillReferencedException) {
+            Log::info("R2 object cleanup job skipped because attendance still references it.", [
+                "object_key" => $this->path,
+                "operation_id" => $this->operationId,
+            ]);
         } catch (Throwable $exception) {
             Log::error("R2 object cleanup retry failed.", [
                 "object_key" => $this->path,
                 "operation_id" => $this->operationId,
                 "attempt" => $this->attempts(),
                 "exception" => $exception::class,
-                "message" => $exception->getMessage(),
             ]);
 
             throw $exception;
@@ -52,7 +53,7 @@ class DeleteR2ObjectJob implements ShouldQueue
         Log::critical("R2 object cleanup exhausted queue retries.", [
             "object_key" => $this->path,
             "operation_id" => $this->operationId,
-            "exception" => $exception?->getMessage(),
+            "exception" => $exception ? $exception::class : null,
         ]);
     }
 }

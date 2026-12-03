@@ -58,7 +58,10 @@ Route::middleware(["auth", "role:owner,admin"])->group(function () {
     Route::get("/reports/purchases", fn() => view("reports.purchases.index"),)->name("reports.purchases.index");
     Route::get("/reports/purchases/invoices", fn() => view("reports.purchases.invoices"),)->name("reports.purchases.invoices");
     Route::get("/reports/purchases/invoices/{purchase}", fn($purchase) => view("reports.purchases.show", ["purchaseId" => $purchase]))->whereNumber("purchase")->name("reports.purchases.show");
+    Route::get("/reports/attendance/pdf", [\App\Http\Controllers\Api\AttendanceReportController::class, "pdf"])->name("reports.attendance.pdf");
     Route::get("/reports/attendance", fn() => view("reports.attendance.index"),)->name("reports.attendance.index");
+    Route::get("/reports/attendance/history", fn() => view("reports.attendance.history"),)->name("reports.attendance.history");
+    Route::get("/reports/attendance/{attendance}", fn($attendance) => view("reports.attendance.detail", ["attendanceId" => $attendance]))->whereNumber("attendance")->name("reports.attendance.show");
 
     // System route
     Route::get("/users", fn() => view("users.index"))->name("users.index");

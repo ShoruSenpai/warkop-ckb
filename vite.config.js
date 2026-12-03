@@ -21,7 +21,12 @@ export default defineConfig({
                 "resources/js/reports/purchase/overview.js",
                 "resources/js/reports/purchase/show.js",
                 "resources/js/reports/sales/index.js",
+                "resources/js/reports/attendance/index.js",
+                "resources/js/reports/attendance/history.js",
+                "resources/js/reports/attendance/detail.js",
+                "resources/js/dashboard/index.js",
                 "resources/js/schedule/index.js",
+                "resources/js/users/index.js",
             ],
             refresh: true,
             fonts: [

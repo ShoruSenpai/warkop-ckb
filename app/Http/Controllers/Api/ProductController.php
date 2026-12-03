@@ -14,27 +14,46 @@ use App\Models\ProductRecipe;
 use App\Models\SupplierPurchaseItem;
 
 // services
+use App\Services\ProductStockService;
 use App\Services\R2ImageService;
 
 class ProductController extends Controller
 {
+    public function __construct(
+        private readonly ProductStockService $stockService,
+    ) {
+    }
+
     /*
     |--------------------------------------------------------------------------
     | PRODUCT
     |--------------------------------------------------------------------------
     */
 
-    public function index()
+    public function index(Request $request)
     {
-        $products = Product::with([
+        $isCashier = $request->user()?->role === "cashier";
+
+        $relations = [
             "category:id,name",
             "recipes.rawMaterial:id,name,unit_measurement,current_stock",
-            "packagings:id,product_id,purchase_unit,conversion_factor,is_active",
-        ])
+        ];
+
+        if ($isCashier) {
+            $relations["optionGroups"] = fn ($query) => $query->orderBy("id");
+            $relations["optionGroups.values"] = fn ($query) => $query->orderBy("id");
+        } else {
+            $relations[] = "packagings:id,product_id,purchase_unit,conversion_factor,is_active";
+        }
+
+        $products = Product::with($relations)
+            ->when($isCashier, fn ($query) => $query->where("status", "!=", "disabled"))
             ->orderBy("name")
             ->get()
-            ->map(function ($product) {
-                return $this->formatProduct($product);
+            ->map(function (Product $product) use ($isCashier): array {
+                return $isCashier
+                    ? $this->formatCashierProduct($product)
+                    : $this->formatProduct($product);
             })
             ->values();
 
@@ -577,7 +596,7 @@ class ProductController extends Controller
              * recipe    -> hasil hitung bahan baku
              * untracked -> null
              */
-            "stock" => $this->calculateStock($product),
+            "stock" => $this->stockService->calculateStock($product),
             "stock_type" => $product->stock_type,
             "image_url" => $product->image_url,
             "is_recommended" => $product->is_recommended,
@@ -618,42 +637,44 @@ class ProductController extends Controller
         ];
     }
 
-    private function calculateStock(Product $product): ?int
+    private function formatCashierProduct(Product $product): array
     {
-        /*
-         * UNTRACKED
-         */
-        if ($product->stock_type === "untracked") {
-            return null;
-        }
+        $stock = $this->stockService->calculateStock($product);
 
-        if ($product->stock_type === "static") {
-            return (int) $product->stock;
-        }
-
-        $recipes = $product->recipes;
-
-        if ($recipes->isEmpty()) {
-            return 0;
-        }
-
-        $possibleStock = $recipes->map(function ($recipe) {
-            $rawMaterial = $recipe->rawMaterial;
-
-            if (!$rawMaterial) {
-                return 0;
-            }
-
-            $currentStock = (float) $rawMaterial->current_stock;
-            $amountNeeded = (float) $recipe->amount_needed;
-
-            if ($amountNeeded <= 0) {
-                return 0;
-            }
-
-            return (int) floor($currentStock / $amountNeeded);
-        });
-
-        return $possibleStock->min() ?? 0;
+        return [
+            "id" => $product->id,
+            "category_id" => $product->category_id,
+            "category" => $product->category
+                ? [
+                    "id" => $product->category->id,
+                    "name" => $product->category->name,
+                ]
+                : null,
+            "name" => $product->name,
+            "description" => $product->description,
+            "base_price" => $product->base_price,
+            "base_unit" => "pcs",
+            "stock" => $stock,
+            "stock_type" => $product->stock_type,
+            "image_url" => $product->image_url,
+            "is_recommended" => $product->is_recommended,
+            "status" => $product->status,
+            "is_orderable" => $this->stockService->isOrderable($product, $stock),
+            "option_groups" => $product->optionGroups
+                ->map(fn ($group): array => [
+                    "id" => $group->id,
+                    "group_name" => $group->group_name,
+                    "is_required" => (bool) $group->is_required,
+                    "max_choices" => (int) $group->max_choices,
+                    "values" => $group->values
+                        ->map(fn ($value): array => [
+                            "id" => $value->id,
+                            "option_name" => $value->option_name,
+                            "extra_price" => (int) $value->extra_price,
+                        ])
+                        ->values(),
+                ])
+                ->values(),
+        ];
     }
 }

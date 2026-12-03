@@ -1,6 +1,4 @@
 import { apiFetch } from "../utils/api.js";
-import { parseDateString } from "./logic.js";
-import { FixtureAdapter } from "./mock-adapter.js";
 
 export const SCHEDULE_ENDPOINTS = {
     schedules: "/api/employee-schedules",
@@ -16,6 +14,7 @@ function appendFilters(url, filters = {}) {
         "position",
         "employee_id",
         "is_active",
+        "include_id",
         "q",
     ]) {
         if (
@@ -23,7 +22,11 @@ function appendFilters(url, filters = {}) {
             filters[key] !== null &&
             filters[key] !== ""
         ) {
-            query.set(key, filters[key]);
+            const value =
+                typeof filters[key] === "boolean"
+                    ? Number(filters[key])
+                    : filters[key];
+            query.set(key, value);
         }
     }
 
@@ -90,10 +93,7 @@ export class ApiAdapter {
     }
 }
 
-const serverAnchor =
-    document.querySelector("#schedule-app")?.dataset.currentDate;
-const fixtureAnchor = parseDateString(serverAnchor) ?? new Date();
-const adapter = new FixtureAdapter(fixtureAnchor);
+const adapter = new ApiAdapter();
 
 export const employeeScheduleService = {
     getSchedules: (filters) => adapter.getSchedules(filters),

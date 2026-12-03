@@ -127,6 +127,14 @@ class AuthController extends Controller
                 } else {
                     $user->tokens()->where("name", $tokenName)->delete();
                 }
+            } elseif ($user->role === "cashier") {
+                if ($request->filled("device_id")) {
+                    $installationId = Str::lower((string) $request->input("device_id"));
+                    $tokenName = "cashier:{$installationId}";
+                    $user->tokens()->where("name", $tokenName)->delete();
+                } else {
+                    $tokenName = "cashier:" . Str::uuid();
+                }
             } else {
                 $tokenName = $deviceName;
                 $user->tokens()->where("name", $deviceName)->delete();

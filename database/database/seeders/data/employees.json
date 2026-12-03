@@ -1,0 +1,45 @@
+{
+    "version": 1,
+    "employees": [
+        {
+            "employee_code": "dev-001",
+            "user_key": "developer",
+            "full_name": "Shoru Senpai",
+            "position": "Developer",
+            "phone_number": "08123456789",
+            "is_active": true
+        },
+        {
+            "employee_code": "owner-001",
+            "user_key": "owner",
+            "full_name": "Owner Cihuy",
+            "position": "Owner",
+            "phone_number": "08123456789",
+            "is_active": true
+        },
+        {
+            "employee_code": "adm-001",
+            "user_key": "admin",
+            "full_name": "Cici Admin",
+            "position": "Admin",
+            "phone_number": "08123456789",
+            "is_active": true
+        },
+        {
+            "employee_code": "brs-001",
+            "user_key": "barista",
+            "full_name": "Pricil",
+            "position": "Barista",
+            "phone_number": "08123456789",
+            "is_active": true
+        },
+        {
+            "employee_code": "csh-001",
+            "user_key": "cashier_cece",
+            "full_name": "Cece Gemini",
+            "position": "Cashier",
+            "phone_number": "08123456789",
+            "is_active": true
+        }
+    ]
+}

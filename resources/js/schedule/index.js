@@ -118,7 +118,13 @@ function renderActiveFilter() {
 }
 
 function renderSummary(schedules) {
-    const summary = summarizeSchedules(schedules);
+    const summary = summarizeSchedules(
+        schedules.filter(
+            (schedule) =>
+                schedule.schedule_date >= state.week.from &&
+                schedule.schedule_date <= state.week.to,
+        ),
+    );
 
     $("summary-employees").textContent = summary.employees;
     $("summary-assignments").textContent = summary.assignments;
@@ -154,9 +160,11 @@ function formatTime(value) {
     return String(value ?? "").slice(0, 5);
 }
 
-function renderScheduleCard(schedule) {
+function renderScheduleCard(schedule, visibleDate) {
     const employee = schedule.employee ?? {};
     const time = `${formatTime(schedule.start_time)}–${formatTime(schedule.end_time)}`;
+    const carryover = schedule.schedule_date !== visibleDate;
+    const overnight = schedule.ends_next_day === true && !carryover;
 
     return `
         <button type="button" data-schedule-id="${escapeHtml(schedule.id)}" class="group w-full rounded-lg border ${positionTone(employee.position)} p-2.5 text-left transition hover:border-ckb-accent/50 hover:shadow-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ckb-accent motion-reduce:transition-none">
@@ -166,6 +174,8 @@ function renderScheduleCard(schedule) {
                 <i class="fas fa-clock" aria-hidden="true"></i>
                 ${escapeHtml(time)}
             </span>
+            ${carryover ? `<span class="mt-1 block text-[9px] font-semibold text-ckb-accent">Mulai ${escapeHtml(displayDate(schedule.schedule_date))}</span>` : ""}
+            ${overnight ? '<span class="mt-1 block text-[9px] font-semibold text-ckb-accent">+1 hari</span>' : ""}
         </button>
     `;
 }
@@ -175,7 +185,12 @@ function renderDay(date, schedules) {
     const dateLabel = dayDate ? weekdayFormatter.format(dayDate) : "Hari";
     const isToday = date === app.dataset.currentDate;
     const daySchedules = schedules.filter(
-        (schedule) => schedule.schedule_date === date,
+        (schedule) =>
+            schedule.schedule_date === date ||
+            (date === state.week.from &&
+                schedule.schedule_date < date &&
+                schedule.end_date === date &&
+                schedule.ends_next_day === true),
     );
     const byPosition = new Map();
 
@@ -215,7 +230,7 @@ function renderDay(date, schedules) {
                     <span>${escapeHtml(displayPosition(position))}</span>
                     <span>${items.length}</span>
                 </h4>
-                <div class="space-y-1.5">${items.map(renderScheduleCard).join("")}</div>
+                <div class="space-y-1.5">${items.map((schedule) => renderScheduleCard(schedule, date)).join("")}</div>
             </section>
         `,
               )
@@ -297,13 +312,15 @@ async function loadSchedules() {
     try {
         const result =
             await employeeScheduleService.getSchedules(readFilters());
-        if (requestNumber !== state.requestNumber) return;
+        if (requestNumber !== state.requestNumber) return false;
 
         state.schedules = Array.isArray(result) ? result : result.data;
         renderSummary(state.schedules);
         renderSchedules(state.schedules);
+        return true;
     } catch (error) {
         if (requestNumber === state.requestNumber) showLoadError(error);
+        return false;
     }
 }
 
@@ -334,6 +351,12 @@ function renderScheduleDetail(schedule) {
                   )
                 : "—",
         ],
+        ...(schedule.end_date && schedule.end_date !== schedule.schedule_date
+            ? [[
+                  "Tanggal Selesai",
+                  fullDateFormatter.format(dateFromString(schedule.end_date)),
+              ]]
+            : []),
         [
             "Jam Kerja",
             `${formatTime(schedule.start_time)}–${formatTime(schedule.end_time)}`,
@@ -389,7 +412,9 @@ async function showOwnerScheduleForm(schedule = null) {
 
     try {
         const result = await employeeScheduleService.getEmployeesForSchedule(
-            schedule ? {} : { is_active: true },
+            schedule
+                ? { is_active: true, include_id: schedule.employee_id }
+                : { is_active: true },
         );
         state.employees = result.data ?? result;
         openScheduleForm({
@@ -410,21 +435,23 @@ async function showOwnerScheduleForm(schedule = null) {
 async function saveSchedule(payload) {
     if (!canManage) throw new Error("Aksi ini hanya tersedia untuk Owner.");
 
-    const result = payload.id
-        ? await employeeScheduleService.updateSchedule(payload.id, payload)
-        : await employeeScheduleService.createSchedule(payload);
+    if (payload.id) {
+        await employeeScheduleService.updateSchedule(payload.id, payload);
+    } else {
+        await employeeScheduleService.createSchedule(payload);
+    }
     const scheduleDate = parseDateString(payload.schedule_date);
 
     if (scheduleDate) state.week = getWeekRange(scheduleDate);
-    await loadSchedules();
+    const loaded = await loadSchedules();
 
-    if (result.source === "local-fixture") {
-        await showToast(
-            "success",
-            "Pratinjau diperbarui. Perubahan hanya tersimpan sementara.",
-        );
-    } else {
+    if (loaded) {
         await showToast("success", "Jadwal berhasil disimpan.");
+    } else {
+        await showToast(
+            "error",
+            "Jadwal tersimpan, tetapi daftar belum dapat dimuat ulang.",
+        );
     }
 }
 
@@ -439,7 +466,7 @@ async function deleteSelectedSchedule() {
         const result = await Swal.fire({
             icon: "warning",
             title: "Hapus jadwal ini?",
-            text: "Jadwal akan dihapus dari data pratinjau sementara.",
+            text: "Jadwal akan dihapus dari data karyawan.",
             showCancelButton: true,
             confirmButtonText: "Hapus Jadwal",
             cancelButtonText: "Batal",
@@ -465,10 +492,12 @@ async function deleteSelectedSchedule() {
 
         if (result.isConfirmed) {
             toggleModal("schedule-detail-modal", false);
-            await loadSchedules();
+            const loaded = await loadSchedules();
             await showToast(
-                "success",
-                "Jadwal dihapus dari pratinjau. Database tidak berubah.",
+                loaded ? "success" : "error",
+                loaded
+                    ? "Jadwal berhasil dihapus."
+                    : "Jadwal terhapus, tetapi daftar belum dapat dimuat ulang.",
             );
         }
     } finally {

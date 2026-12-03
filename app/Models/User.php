@@ -16,6 +16,8 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
+    public const ROLES = ["owner", "admin", "cashier", "employee"];
+
     protected $table = "users";
 
     protected $fillable = ["username", "email", "password", "role"];

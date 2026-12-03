@@ -24,6 +24,8 @@
 /task
 /analisis
 /docs
+default.php
+server-check.php
 CLAUDE.md
 AGENTS.md
 _ide_helper.php

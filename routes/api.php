@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 // Controller & Middleware
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\Employee\AttendanceController;
 use App\Http\Middleware\ExtendTokenActivity;
 
 /*
@@ -14,6 +15,14 @@ use App\Http\Middleware\ExtendTokenActivity;
 */
 
 require __DIR__ . "/api/v1/auth.php";
+
+Route::get("/employee/attendances/{attendance}/selfie", [
+    AttendanceController::class,
+    "selfie",
+])
+    ->whereNumber("attendance")
+    ->middleware("signed")
+    ->name("api.employee.attendances.selfie");
 
 /*
 |--------------------------------------------------------------------------

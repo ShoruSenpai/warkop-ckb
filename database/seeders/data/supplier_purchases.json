@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "description": "Opening-stock purchase fixture. Existing invoice number is not inserted twice.",
+  "purchase": {
+    "invoice_number": "SEED-OPENING-001",
+    "supplier_name": "Supplier Demo",
+    "purchase_date": "today",
+    "status": "received",
+    "lines": [
+      {
+        "name": "Biji Kopi",
+        "unit": "kg",
+        "packaging_snapshot": "Kemasan 1 kg",
+        "quantity": 5,
+        "factor": 1000,
+        "unit_price": 120000
+      },
+      {
+        "name": "Susu UHT",
+        "unit": "karton",
+        "packaging_snapshot": "Karton 1 liter",
+        "quantity": 12,
+        "factor": 1000,
+        "unit_price": 18000
+      },
+      {
+        "name": "Gula Aren",
+        "unit": "kg",
+        "packaging_snapshot": "Kemasan 1 kg",
+        "quantity": 3,
+        "factor": 1000,
+        "unit_price": 35000
+      },
+      {
+        "name": "Gula Pasir",
+        "unit": "kg",
+        "packaging_snapshot": "Kemasan 1 kg",
+        "quantity": 3,
+        "factor": 1000,
+        "unit_price": 16000
+      },
+      {
+        "name": "Bubuk Matcha",
+        "unit": "pack 500g",
+        "packaging_snapshot": "Kemasan 500 gram",
+        "quantity": 1,
+        "factor": 500,
+        "unit_price": 125000
+      },
+      {
+        "name": "Bubuk Cokelat",
+        "unit": "kg",
+        "packaging_snapshot": "Kemasan 1 kg",
+        "quantity": 2,
+        "factor": 1000,
+        "unit_price": 70000
+      },
+      {
+        "name": "Air Mineral",
+        "unit": "galon",
+        "packaging_snapshot": "Galon 19 liter",
+        "quantity": 1,
+        "factor": 19000,
+        "unit_price": 20000
+      },
+      {
+        "name": "Es Batu",
+        "unit": "kg",
+        "packaging_snapshot": "Kemasan 1 kg",
+        "quantity": 10,
+        "factor": 1000,
+        "unit_price": 3000
+      },
+      {
+        "name": "Mie Instan",
+        "unit": "pcs",
+        "packaging_snapshot": "Satuan 1 pcs",
+        "quantity": 30,
+        "factor": 1,
+        "unit_price": 3000
+      },
+      {
+        "name": "Telur Ayam",
+        "unit": "tray",
+        "packaging_snapshot": "Tray 30 butir",
+        "quantity": 1,
+        "factor": 30,
+        "unit_price": 60000
+      },
+      {
+        "name": "Minyak Goreng",
+        "unit": "liter",
+        "packaging_snapshot": "Botol 1 liter",
+        "quantity": 5,
+        "factor": 1000,
+        "unit_price": 18000
+      },
+      {
+        "name": "Beras",
+        "unit": "kg",
+        "packaging_snapshot": "Kemasan 1 kg",
+        "quantity": 5,
+        "factor": 1000,
+        "unit_price": 15000
+      },
+      {
+        "name": "Bumbu Nasi Goreng",
+        "unit": "pack 1kg",
+        "packaging_snapshot": "Kemasan 1 kg",
+        "quantity": 1,
+        "factor": 1000,
+        "unit_price": 12000
+      },
+      {
+        "name": "Kentang Frozen",
+        "unit": "kg",
+        "packaging_snapshot": "Kemasan 1 kg",
+        "quantity": 5,
+        "factor": 1000,
+        "unit_price": 28000
+      },
+      {
+        "name": "Roti Tawar",
+        "unit": "pack",
+        "packaging_snapshot": "Kemasan 20 slice",
+        "quantity": 2,
+        "factor": 20,
+        "unit_price": 18000
+      },
+      {
+        "name": "Margarin",
+        "unit": "tub 200g",
+        "packaging_snapshot": "Kemasan 200 gram",
+        "quantity": 5,
+        "factor": 200,
+        "unit_price": 8000
+      }
+    ]
+  }
+}

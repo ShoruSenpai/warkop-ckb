@@ -56,6 +56,10 @@ import {
     faFilePdf,
     faCalendar,
     faFilter,
+    faCheck,
+    faUserCheck,
+    faUserClock,
+    faUserTimes,
 } from "@fortawesome/free-solid-svg-icons";
 
 library.add(
@@ -111,6 +115,10 @@ library.add(
     faFilePdf,
     faCalendar,
     faFilter,
+    faCheck,
+    faUserCheck,
+    faUserClock,
+    faUserTimes,
 );
 
 function initializeFontAwesome() {

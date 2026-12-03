@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Exceptions\AttendanceImageUploadException;
 use App\Services\R2ImageService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -26,6 +28,9 @@ class EmployeeAttendanceApiTest extends TestCase
         DB::setDefaultConnection('sqlite');
         CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-25 08:30:00', 'Asia/Jakarta'));
         Storage::fake('r2');
+        config()->set('attendance.geofence.latitude', '-6.2');
+        config()->set('attendance.geofence.longitude', '106.8');
+        config()->set('attendance.geofence.radius_meters', '5000');
 
         Schema::create('users', function (Blueprint $table): void {
             $table->id();
@@ -63,6 +68,16 @@ class EmployeeAttendanceApiTest extends TestCase
             $table->string('status', 20)->default('present');
             $table->boolean('is_verified_by_admin')->default(false);
             $table->text('notes')->nullable();
+            $table->timestampsTz();
+        });
+
+        Schema::create('employee_schedules', function (Blueprint $table): void {
+            $table->id();
+            $table->foreignId('employee_id');
+            $table->string('shift_name', 50);
+            $table->date('schedule_date');
+            $table->time('start_time');
+            $table->time('end_time');
             $table->timestampsTz();
         });
 
@@ -114,7 +129,14 @@ class EmployeeAttendanceApiTest extends TestCase
         $this->assertFalse((bool) DB::table('attendances')->value('is_verified_by_admin'));
         $this->assertNull(DB::table('attendances')->value('notes'));
         Storage::disk('r2')->assertExists($path);
-        $response->assertJsonPath('data.selfie_image_url', Storage::disk('r2')->url($path));
+        $selfieUrl = $response->json('data.selfie_image_url');
+        $this->assertIsString($selfieUrl);
+        $this->assertStringContainsString('/api/employee/attendances/', $selfieUrl);
+        $this->assertStringContainsString('signature=', $selfieUrl);
+
+        $this->get($selfieUrl)
+            ->assertOk()
+            ->assertHeader('Cache-Control', 'max-age=1800, private');
     }
 
     public function test_check_in_rejects_invalid_gps_and_image_before_upload(): void
@@ -129,7 +151,9 @@ class EmployeeAttendanceApiTest extends TestCase
                 'latitude' => 91,
                 'longitude' => 106,
             ], ['Accept' => 'application/json'])
-            ->assertUnprocessable();
+            ->assertUnprocessable()
+            ->assertJsonPath('error', 'VALIDATION_ERROR')
+            ->assertJsonPath('message', 'Data yang dikirim tidak valid.');
 
         $this->withToken($token)
             ->post('/api/employee/attendances/check-in', [
@@ -141,6 +165,49 @@ class EmployeeAttendanceApiTest extends TestCase
 
         $this->assertSame(0, DB::table('attendances')->count());
         $this->assertSame($existingFiles, Storage::disk('r2')->allFiles());
+    }
+
+    public function test_check_in_outside_geofence_does_not_upload_or_create_attendance(): void
+    {
+        [$user] = $this->createEmployee();
+        $token = $user->createToken('mobile')->plainTextToken;
+        $file = UploadedFile::fake()->image('selfie.png', 640, 640);
+        Bus::fake();
+        $this->mock(R2ImageService::class, function ($mock): void {
+            $mock->shouldNotReceive('uploadAttendanceImage');
+        });
+
+        $this->withToken($token)
+            ->post('/api/employee/attendances/check-in', [
+                'selfie_image' => $file,
+                'latitude' => -6.3,
+                'longitude' => 106.8,
+            ], ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonPath('code', 'ATTENDANCE_OUTSIDE_GEOFENCE')
+            ->assertJsonPath('message', 'Kamu berada di luar area presensi Warkop Cak Kebo. Dekati lokasi usaha lalu coba lagi.');
+
+        $this->assertSame(0, DB::table('attendances')->count());
+        $this->assertSame([], Storage::disk('r2')->allFiles());
+        Bus::assertNotDispatched(\App\Jobs\DeleteR2ObjectJob::class);
+    }
+
+    public function test_check_in_fails_closed_when_geofence_is_not_configured(): void
+    {
+        [$user] = $this->createEmployee();
+        config()->set('attendance.geofence.latitude', null);
+
+        $this->withToken($user->createToken('mobile')->plainTextToken)
+            ->post('/api/employee/attendances/check-in', [
+                'selfie_image' => UploadedFile::fake()->image('selfie.png', 640, 640),
+                'latitude' => -6.2,
+                'longitude' => 106.8,
+            ], ['Accept' => 'application/json'])
+            ->assertStatus(503)
+            ->assertJsonPath('code', 'ATTENDANCE_GEOFENCE_NOT_CONFIGURED');
+
+        $this->assertSame(0, DB::table('attendances')->count());
+        $this->assertSame([], Storage::disk('r2')->allFiles());
     }
 
     public function test_check_in_rejects_images_above_the_memory_safe_dimension_limit(): void
@@ -171,7 +238,8 @@ class EmployeeAttendanceApiTest extends TestCase
                 'latitude' => -6.2,
                 'longitude' => 106.8,
             ], ['Accept' => 'application/json'])
-            ->assertForbidden();
+            ->assertForbidden()
+            ->assertJsonPath('error', 'FORBIDDEN');
 
         $this->assertSame($existingFiles, Storage::disk('r2')->allFiles());
     }
@@ -183,7 +251,7 @@ class EmployeeAttendanceApiTest extends TestCase
         $this->mock(R2ImageService::class, function ($mock): void {
             $mock->shouldReceive('uploadAttendanceImage')
                 ->once()
-                ->andThrow(new \RuntimeException('R2 unavailable'));
+                ->andThrow(new AttendanceImageUploadException('R2 unavailable'));
         });
 
         $this->withToken($user->createToken('mobile')->plainTextToken)
@@ -193,7 +261,7 @@ class EmployeeAttendanceApiTest extends TestCase
                 'longitude' => 106.8,
             ], ['Accept' => 'application/json'])
             ->assertStatus(503)
-            ->assertJsonPath('code', 'SELFIE_UPLOAD_FAILED');
+            ->assertJsonPath('code', 'ATTENDANCE_IMAGE_UPLOAD_FAILED');
 
         $this->assertSame(0, DB::table('attendances')->count());
         $this->assertSame($existingFiles, Storage::disk('r2')->allFiles());
@@ -220,7 +288,8 @@ class EmployeeAttendanceApiTest extends TestCase
                 'latitude' => -6.2,
                 'longitude' => 106.8,
             ], ['Accept' => 'application/json'])
-            ->assertStatus(409);
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'ATTENDANCE_ALREADY_OPEN');
 
         $this->assertSame(1, DB::table('attendances')->where('employee_id', $employeeId)->count());
         Storage::disk('r2')->assertExists($firstPath);
@@ -230,8 +299,8 @@ class EmployeeAttendanceApiTest extends TestCase
     public function test_check_in_race_loser_cleans_up_only_its_uploaded_image(): void
     {
         [$user, $employeeId] = $this->createEmployee();
-        $newPath = 'attendances/race-loser.webp';
-        $existingPath = 'attendances/race-winner.webp';
+        $newPath = 'attendances/88888888-8888-4888-8888-888888888888.webp';
+        $existingPath = 'attendances/99999999-9999-4999-8999-999999999999.webp';
 
         $this->mock(R2ImageService::class, function ($mock) use ($employeeId, $newPath, $existingPath): void {
             $mock->shouldReceive('uploadAttendanceImage')
@@ -276,11 +345,75 @@ class EmployeeAttendanceApiTest extends TestCase
                 'latitude' => -6.2,
                 'longitude' => 106.8,
             ], ['Accept' => 'application/json'])
-            ->assertServerError();
+            ->assertServerError()
+            ->assertJsonPath('code', 'ATTENDANCE_SAVE_FAILED')
+            ->assertJsonPath('message', 'Presensi belum berhasil disimpan. Silakan coba kembali.');
 
         $this->assertSame(0, DB::table('attendances')->count());
         Storage::disk('r2')->assertExists($existingPath);
         $this->assertCount(1, Storage::disk('r2')->allFiles());
+    }
+
+    public function test_database_failure_queues_cleanup_if_immediate_r2_delete_fails(): void
+    {
+        [$user] = $this->createEmployee();
+        $objectKey = 'attendances/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.webp';
+        $r2 = Storage::disk('r2');
+        $r2->put($objectKey, 'uploaded image');
+        DB::unprepared(<<<'SQL'
+            CREATE TRIGGER reject_attendance_insert
+            BEFORE INSERT ON attendances
+            BEGIN
+                SELECT RAISE(ABORT, 'forced attendance persistence failure');
+            END;
+        SQL);
+        $this->mock(R2ImageService::class, function ($mock) use ($objectKey): void {
+            $mock->shouldReceive('uploadAttendanceImage')->once()->andReturn($objectKey);
+        });
+        $diskFailure = \Mockery::mock();
+        $diskFailure->shouldReceive('delete')->once()->with($objectKey)->andThrow(new \RuntimeException('temporary R2 failure'));
+        Storage::shouldReceive('disk')->once()->with('r2')->andReturn($diskFailure);
+        Bus::fake();
+
+        $this->withToken($user->createToken('mobile')->plainTextToken)
+            ->post('/api/employee/attendances/check-in', [
+                'selfie_image' => UploadedFile::fake()->image('new.png', 640, 640),
+                'latitude' => -6.2,
+                'longitude' => 106.8,
+            ], ['Accept' => 'application/json'])
+            ->assertServerError()
+            ->assertJsonPath('code', 'ATTENDANCE_SAVE_FAILED');
+
+        Bus::assertDispatched(\App\Jobs\DeleteR2ObjectJob::class, fn ($job): bool =>
+            $job->path === $objectKey && $job->queue === 'r2-cleanup' && $job->connection === 'database'
+        );
+        $r2->assertExists($objectKey);
+        $this->assertSame(0, DB::table('attendances')->count());
+    }
+
+    public function test_transient_database_connection_failure_returns_service_unavailable(): void
+    {
+        [$user] = $this->createEmployee();
+        $objectKey = 'attendances/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.webp';
+        $this->mock(R2ImageService::class, function ($mock) use ($objectKey): void {
+            $mock->shouldReceive('uploadAttendanceImage')->once()->andReturn($objectKey);
+        });
+        $connectionFailure = new \PDOException('database connection unavailable');
+        $connectionFailure->errorInfo = ['08006', 0, 'private database error'];
+        $databaseConnection = DB::connection('sqlite');
+        DB::shouldReceive('transaction')->once()->andThrow($connectionFailure);
+
+        $this->withToken($user->createToken('mobile')->plainTextToken)
+            ->post('/api/employee/attendances/check-in', [
+                'selfie_image' => UploadedFile::fake()->image('new.png', 640, 640),
+                'latitude' => -6.2,
+                'longitude' => 106.8,
+            ], ['Accept' => 'application/json'])
+            ->assertStatus(503)
+            ->assertJsonPath('code', 'ATTENDANCE_SAVE_FAILED')
+            ->assertJsonMissingPath('message.sql');
+
+        $this->assertSame(0, $databaseConnection->table('attendances')->count());
     }
 
     public function test_check_out_uses_server_time_and_needs_no_photo_or_gps(): void
@@ -295,6 +428,31 @@ class EmployeeAttendanceApiTest extends TestCase
             ->assertJsonPath('data.clock_out', '2026-11-25T08:30:00+07:00');
 
         $this->assertNotNull(DB::table('attendances')->where('id', $attendanceId)->value('clock_out'));
+    }
+
+    public function test_check_out_after_midnight_closes_the_same_attendance_with_jakarta_timestamps(): void
+    {
+        [$user, $employeeId] = $this->createEmployee();
+        $attendanceId = $this->createAttendance(
+            $employeeId,
+            'attendances/overnight-check-out.webp',
+            '2026-11-30',
+        );
+        DB::table('attendances')->where('id', $attendanceId)->update([
+            'clock_in' => '2026-11-30 23:30:00+07:00',
+        ]);
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-12-01 00:15:00', 'Asia/Jakarta'));
+
+        $this->withToken($user->createToken('mobile')->plainTextToken)
+            ->postJson('/api/employee/attendances/check-out')
+            ->assertOk()
+            ->assertJsonPath('data.id', $attendanceId)
+            ->assertJsonPath('data.attendance_date', '2026-11-30')
+            ->assertJsonPath('data.clock_in', '2026-11-30T23:30:00+07:00')
+            ->assertJsonPath('data.clock_out', '2026-12-01T00:15:00+07:00');
+
+        $this->assertSame(1, DB::table('attendances')->where('employee_id', $employeeId)->count());
+        $this->assertSame('2026-11-30', DB::table('attendances')->where('id', $attendanceId)->value('attendance_date'));
     }
 
     public function test_repeated_check_out_cannot_overwrite_the_first_time(): void
@@ -321,7 +479,8 @@ class EmployeeAttendanceApiTest extends TestCase
 
         $this->withToken($user->createToken('mobile')->plainTextToken)
             ->postJson('/api/employee/attendances/check-out')
-            ->assertStatus(409);
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'NO_OPEN_ATTENDANCE');
     }
 
     public function test_attendance_history_and_detail_are_scoped_to_the_authenticated_employee(): void
@@ -366,7 +525,114 @@ class EmployeeAttendanceApiTest extends TestCase
             ->assertJsonPath('data.0.id', $todayId);
     }
 
-    private function createEmployee(bool $isActive = true): array
+    public function test_signed_selfie_route_requires_valid_signature_and_existing_file(): void
+    {
+        [, $employeeId] = $this->createEmployee();
+        $attendanceId = $this->createAttendance($employeeId, 'attendances/signed-test.webp');
+
+        $this->get("/api/employee/attendances/{$attendanceId}/selfie")
+            ->assertForbidden();
+
+        $signedUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'api.employee.attendances.selfie',
+            now()->addMinutes(30),
+            ['attendance' => $attendanceId],
+        );
+
+        $this->get($signedUrl)
+            ->assertOk()
+            ->assertHeader('Cache-Control', 'max-age=1800, private');
+
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-25 09:05:00', 'Asia/Jakarta'));
+        $this->get($signedUrl)->assertForbidden();
+
+        Storage::disk('r2')->delete('attendances/signed-test.webp');
+        $freshSignedUrl = \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'api.employee.attendances.selfie',
+            now()->addMinutes(30),
+            ['attendance' => $attendanceId],
+        );
+        $this->get($freshSignedUrl)->assertNotFound();
+    }
+
+    public function test_check_in_requires_an_active_schedule_without_early_tolerance(): void
+    {
+        [$user, $employeeId] = $this->createEmployee(withDefaultSchedule: false);
+        $this->createSchedule($employeeId, '2026-11-25', '08:00:00', '16:00:00');
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-25 07:59:59', 'Asia/Jakarta'));
+
+        $this->withToken($user->createToken('mobile')->plainTextToken)
+            ->post('/api/employee/attendances/check-in', [
+                'selfie_image' => UploadedFile::fake()->image('selfie.png', 640, 640),
+                'latitude' => -6.2,
+                'longitude' => 106.8,
+            ], ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonPath('code', 'NO_ACTIVE_SCHEDULE');
+
+        $this->assertSame(0, DB::table('attendances')->count());
+    }
+
+    public function test_two_schedules_per_day_allows_second_check_in_and_blocks_previous_checkout(): void
+    {
+        [$user, $employeeId] = $this->createEmployee(withDefaultSchedule: false);
+        $this->createSchedule($employeeId, '2026-11-25', '08:00:00', '12:00:00', 'Shift Pagi');
+        $this->createSchedule($employeeId, '2026-11-25', '13:00:00', '17:00:00', 'Shift Siang');
+        $token = $user->createToken('mobile')->plainTextToken;
+
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-25 08:30:00', 'Asia/Jakarta'));
+        $firstId = (int) $this->withToken($token)
+            ->post('/api/employee/attendances/check-in', [
+                'selfie_image' => UploadedFile::fake()->image('shift1.png', 640, 640),
+                'latitude' => -6.2,
+                'longitude' => 106.8,
+            ], ['Accept' => 'application/json'])
+            ->assertCreated()
+            ->json('data.id');
+
+        // Shift 2 starts; employee forgot to check out Shift 1.
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-25 13:15:00', 'Asia/Jakarta'));
+
+        // Checking out Shift 1 is now forbidden because Shift 2 has started.
+        $this->withToken($token)
+            ->postJson('/api/employee/attendances/check-out')
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'NO_OPEN_ATTENDANCE');
+
+        // Checking in for Shift 2 is allowed.
+        $secondId = (int) $this->withToken($token)
+            ->post('/api/employee/attendances/check-in', [
+                'selfie_image' => UploadedFile::fake()->image('shift2.png', 640, 640),
+                'latitude' => -6.2,
+                'longitude' => 106.8,
+            ], ['Accept' => 'application/json'])
+            ->assertCreated()
+            ->json('data.id');
+
+        $this->assertNotSame($firstId, $secondId);
+
+        // Second check-in during Shift 2 is still blocked.
+        $this->withToken($token)
+            ->post('/api/employee/attendances/check-in', [
+                'selfie_image' => UploadedFile::fake()->image('shift2-dup.png', 640, 640),
+                'latitude' => -6.2,
+                'longitude' => 106.8,
+            ], ['Accept' => 'application/json'])
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'ATTENDANCE_ALREADY_OPEN');
+
+        // Check-out during Shift 2 closes Shift 2 only; Shift 1 remains open.
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-25 16:45:00', 'Asia/Jakarta'));
+        $this->withToken($token)
+            ->postJson('/api/employee/attendances/check-out')
+            ->assertOk()
+            ->assertJsonPath('data.id', $secondId);
+
+        $this->assertNull(DB::table('attendances')->where('id', $firstId)->value('clock_out'));
+        $this->assertNotNull(DB::table('attendances')->where('id', $secondId)->value('clock_out'));
+    }
+
+    private function createEmployee(bool $isActive = true, bool $withDefaultSchedule = true): array
     {
         $user = $this->createUser();
         $employeeId = DB::table('employees')->insertGetId([
@@ -380,7 +646,29 @@ class EmployeeAttendanceApiTest extends TestCase
             'updated_at' => now(),
         ]);
 
+        if ($withDefaultSchedule) {
+            $this->createSchedule($employeeId);
+        }
+
         return [$user, $employeeId];
+    }
+
+    private function createSchedule(
+        int $employeeId,
+        string $date = '2026-11-25',
+        string $startTime = '08:00:00',
+        string $endTime = '16:00:00',
+        string $shiftName = 'Shift Pagi',
+    ): int {
+        return (int) DB::table('employee_schedules')->insertGetId([
+            'employee_id' => $employeeId,
+            'shift_name' => $shiftName,
+            'schedule_date' => $date,
+            'start_time' => $startTime,
+            'end_time' => $endTime,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 
     private function createUser(string $role = 'employee'): User

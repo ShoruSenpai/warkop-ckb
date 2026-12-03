@@ -24,7 +24,7 @@
 
         "settings" => ["Settings"],
 
-        "users.index" => ["User Management"],
+        "users.index" => ["User & Karyawan"],
     ];
 
     $currentRoute = request()->route()?->getName();
@@ -71,24 +71,24 @@
         @endforeach
     </div>
 
-    <div class="flex shrink-0 items-center">
-        <button
-            type="button"
-            aria-label="Notifikasi"
-            class="relative flex size-9 items-center justify-center rounded-xl bg-ckb-surface-container-low text-sm text-ckb-primary transition hover:bg-ckb-surface-container"
-        >
-            <i class="fas fa-bell"></i>
-            <span
-                class="absolute right-2 top-2 size-1.5 rounded-full bg-ckb-error"
-            ></span>
-        </button>
+    {{--    <div class="flex shrink-0 items-center">--}}
+    {{--        <button--}}
+    {{--            type="button"--}}
+    {{--            aria-label="Notifikasi"--}}
+    {{--            class="relative flex size-9 items-center justify-center rounded-xl bg-ckb-surface-container-low text-sm text-ckb-primary transition hover:bg-ckb-surface-container"--}}
+    {{--        >--}}
+    {{--            <i class="fas fa-bell"></i>--}}
+    {{--            <span--}}
+    {{--                class="absolute right-2 top-2 size-1.5 rounded-full bg-ckb-error"--}}
+    {{--            ></span>--}}
+    {{--        </button>--}}
 
-        <div
-            class="inline-flex h-9 items-center gap-2 rounded-xl bg-ckb-secondary-container px-3 text-xs font-semibold text-ckb-on-secondary-container"
-        >
-            <span class="size-1.5 rounded-full bg-ckb-primary"></span>
-            <span class="hidden sm:inline">Toko Buka</span>
-            <span class="sm:hidden">Buka</span>
-        </div>
-    </div>
+    {{--        <div--}}
+    {{--            class="inline-flex h-9 items-center gap-2 rounded-xl bg-ckb-secondary-container px-3 text-xs font-semibold text-ckb-on-secondary-container"--}}
+    {{--        >--}}
+    {{--            <span class="size-1.5 rounded-full bg-ckb-primary"></span>--}}
+    {{--            <span class="hidden sm:inline">Toko Buka</span>--}}
+    {{--            <span class="sm:hidden">Buka</span>--}}
+    {{--        </div>--}}
+    {{--    </div>--}}
 </header>

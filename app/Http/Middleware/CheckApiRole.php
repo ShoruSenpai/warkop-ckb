@@ -10,10 +10,16 @@ class CheckApiRole
     public function handle(Request $request, Closure $next, string ...$roles)
     {
         if (!in_array($request->user()?->role, $roles, true)) {
-            return response()->json([
+            $response = [
                 "success" => false,
                 "message" => "Anda tidak memiliki izin untuk mengakses resource ini.",
-            ], 403);
+            ];
+
+            if ($request->is("api/employee/*")) {
+                $response["code"] = "FORBIDDEN";
+            }
+
+            return response()->json($response, 403);
         }
 
         return $next($request);

@@ -8,6 +8,10 @@ use App\Services\R2ImageService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Interfaces\ImageManagerInterface;
 use Intervention\Image\Format;
@@ -17,6 +21,21 @@ use Tests\TestCase;
 
 class R2ImageServiceTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config()->set('database.default', 'sqlite');
+        config()->set('database.connections.sqlite.database', ':memory:');
+        DB::purge('sqlite');
+        DB::setDefaultConnection('sqlite');
+
+        Schema::create('attendances', function (Blueprint $table): void {
+            $table->id();
+            $table->string('selfie_image_url', 2048);
+        });
+    }
+
     public function test_product_image_upload_keeps_its_existing_path_and_webp_convention(): void
     {
         Storage::fake('r2');
@@ -119,19 +138,41 @@ class R2ImageServiceTest extends TestCase
         $disk = Mockery::mock();
         $disk->shouldReceive('delete')
             ->once()
-            ->with('attendances/orphan.webp')
+            ->with('attendances/11111111-1111-4111-8111-111111111111.webp')
             ->andThrow(new RuntimeException('R2 unavailable'));
         Storage::shouldReceive('disk')->once()->with('r2')->andReturn($disk);
         Bus::fake();
 
         app(R2ImageCleanupService::class)->deleteOrQueue(
-            'attendances/orphan.webp',
+            'attendances/11111111-1111-4111-8111-111111111111.webp',
             'operation-456',
         );
 
         Bus::assertDispatched(DeleteR2ObjectJob::class, fn(DeleteR2ObjectJob $job): bool =>
-            $job->path === 'attendances/orphan.webp' && $job->operationId === 'operation-456'
+            $job->path === 'attendances/11111111-1111-4111-8111-111111111111.webp' && $job->operationId === 'operation-456'
         );
+    }
+
+    public function test_cleanup_dispatch_failure_is_logged_as_critical_without_deleting_another_key(): void
+    {
+        $path = 'attendances/12121212-1212-4212-8212-121212121212.webp';
+        $disk = Mockery::mock();
+        $disk->shouldReceive('delete')->once()->with($path)->andThrow(new RuntimeException('R2 unavailable'));
+        Storage::shouldReceive('disk')->once()->with('r2')->andReturn($disk);
+        Bus::shouldReceive('dispatch')->once()->andThrow(new RuntimeException('queue unavailable'));
+        \Illuminate\Support\Facades\Log::shouldReceive('critical')
+            ->twice()
+            ->withArgs(
+                fn (string $message, array $context): bool =>
+                    $context['object_key'] === $path &&
+                    $context['operation_id'] === 'dispatch-failure' &&
+                    ($message === 'R2 object cleanup failed; dispatching a retry job.' ||
+                        ($message === 'R2 object cleanup could not be queued.' &&
+                            $context['cleanup_exception'] === RuntimeException::class &&
+                            $context['queue_exception'] === RuntimeException::class)),
+            );
+
+        self::assertFalse(app(R2ImageCleanupService::class)->deleteOrQueue($path, 'dispatch-failure'));
     }
 
     public function test_upload_exception_schedules_cleanup_for_the_generated_object_key(): void
@@ -162,29 +203,82 @@ class R2ImageServiceTest extends TestCase
         );
     }
 
+    public function test_successful_put_with_verification_timeout_preserves_exact_key_for_queued_cleanup(): void
+    {
+        $path = null;
+        $disk = Mockery::mock();
+        $disk->shouldReceive('put')->once()->andReturnUsing(
+            function (string $key) use (&$path): bool {
+                $path = $key;
+
+                return true;
+            },
+        );
+        $disk->shouldReceive('exists')->once()->andThrow(new RuntimeException('verification timeout'));
+        $disk->shouldReceive('delete')->once()->with(Mockery::on(
+            function (string $key) use (&$path): bool {
+                return $key === $path;
+            },
+        ))->andThrow(new RuntimeException('cleanup timeout'));
+        Storage::shouldReceive('disk')->twice()->with('r2')->andReturn($disk);
+        Bus::fake();
+        Log::spy();
+
+        try {
+            app(R2ImageService::class)->uploadAttendanceImage(
+                UploadedFile::fake()->image('selfie.png', 640, 640),
+                'EMP-012',
+                CarbonImmutable::parse('2026-11-25 08:30:00', 'Asia/Jakarta'),
+                -8.171111360407421,
+                113.72755243407977,
+                'operation-verification-timeout',
+            );
+            self::fail('A verification timeout after a successful put must fail the upload.');
+        } catch (\App\Exceptions\AttendanceImageUploadException $exception) {
+            self::assertSame('Attendance image upload failed.', $exception->getMessage());
+        }
+
+        self::assertMatchesRegularExpression(
+            '/\\Aattendances\\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.webp\\z/i',
+            $path,
+        );
+        Bus::assertDispatched(DeleteR2ObjectJob::class, fn (DeleteR2ObjectJob $job): bool =>
+            $job->path === $path && $job->operationId === 'operation-verification-timeout'
+        );
+        Log::shouldHaveReceived('critical')
+            ->once()
+            ->with('R2 object cleanup failed; dispatching a retry job.', Mockery::on(
+                fn (array $context): bool =>
+                    $context['object_key'] === $path &&
+                    $context['operation_id'] === 'operation-verification-timeout',
+            ));
+    }
+
     public function test_cleanup_job_deletes_only_its_target_object(): void
     {
         Storage::fake('r2');
-        Storage::disk('r2')->put('attendances/failed-operation.webp', 'new object');
-        Storage::disk('r2')->put('attendances/existing.webp', 'existing object');
+        Storage::disk('r2')->put('attendances/33333333-3333-4333-8333-333333333333.webp', 'new object');
+        Storage::disk('r2')->put('attendances/44444444-4444-4444-8444-444444444444.webp', 'existing object');
 
-        (new DeleteR2ObjectJob('attendances/failed-operation.webp', 'operation-789'))->handle();
+        (new DeleteR2ObjectJob('attendances/33333333-3333-4333-8333-333333333333.webp', 'operation-789'))
+            ->handle(app(R2ImageCleanupService::class));
 
-        Storage::disk('r2')->assertMissing('attendances/failed-operation.webp');
-        Storage::disk('r2')->assertExists('attendances/existing.webp');
+        Storage::disk('r2')->assertMissing('attendances/33333333-3333-4333-8333-333333333333.webp');
+        Storage::disk('r2')->assertExists('attendances/44444444-4444-4444-8444-444444444444.webp');
     }
 
     public function test_cleanup_job_uses_bounded_backoff_and_logs_exhaustion(): void
     {
-        $job = new DeleteR2ObjectJob('attendances/orphan.webp', 'operation-exhausted');
+        $job = new DeleteR2ObjectJob('attendances/55555555-5555-4555-8555-555555555555.webp', 'operation-exhausted');
         $this->assertSame(12, $job->tries);
+        $this->assertSame(60, $job->timeout);
         $this->assertSame([60, 300, 900, 1800, 3600, 10800], $job->backoff);
 
         \Illuminate\Support\Facades\Log::shouldReceive('critical')
             ->once()
             ->with('R2 object cleanup exhausted queue retries.', Mockery::on(
                 fn(array $context): bool =>
-                    $context['object_key'] === 'attendances/orphan.webp' &&
+                    $context['object_key'] === 'attendances/55555555-5555-4555-8555-555555555555.webp' &&
                     $context['operation_id'] === 'operation-exhausted',
             ));
 

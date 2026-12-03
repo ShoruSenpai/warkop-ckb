@@ -39,8 +39,8 @@
                 aria-hidden="true"
             ></i>
             <div>
-                <p class="text-xs font-semibold">Mode pratinjau</p>
-                <p class="mt-0.5 text-xs">Data contoh berjalan di browser. Perubahan jadwal hanya tersimpan sementara dan tidak masuk ke database.</p>
+                <p class="text-xs font-semibold">Jadwal tersambung ke data karyawan</p>
+                <p class="mt-0.5 text-xs">Perubahan yang disimpan akan langsung diterapkan pada jadwal karyawan.</p>
             </div>
         </aside>
 

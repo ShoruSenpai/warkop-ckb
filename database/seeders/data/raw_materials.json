@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "description": "Raw material master and purchase-unit conversions for Warkop Cak Kebo.",
+  "materials": [
+    {
+      "name": "Biji Kopi",
+      "unit_measurement": "gram",
+      "minimum_stock": 1000,
+      "packagings": [
+        {
+          "purchase_unit": "kg",
+          "conversion_factor": 1000
+        }
+      ]
+    },
+    {
+      "name": "Susu UHT",
+      "unit_measurement": "ml",
+      "minimum_stock": 2000,
+      "packagings": [
+        {
+          "purchase_unit": "karton",
+          "conversion_factor": 1000
+        }
+      ]
+    },
+    {
+      "name": "Gula Aren",
+      "unit_measurement": "gram",
+      "minimum_stock": 500,
+      "packagings": [
+        {
+          "purchase_unit": "kg",
+          "conversion_factor": 1000
+        }
+      ]
+    },
+    {
+      "name": "Gula Pasir",
+      "unit_measurement": "gram",
+      "minimum_stock": 500,
+      "packagings": [
+        {
+          "purchase_unit": "kg",
+          "conversion_factor": 1000
+        }
+      ]
+    },
+    {
+      "name": "Bubuk Matcha",
+      "unit_measurement": "gram",
+      "minimum_stock": 100,
+      "packagings": [
+        {
+          "purchase_unit": "pack 500g",
+          "conversion_factor": 500
+        }
+      ]
+    },
+    {
+      "name": "Bubuk Cokelat",
+      "unit_measurement": "gram",
+      "minimum_stock": 300,
+      "packagings": [
+        {
+          "purchase_unit": "kg",
+          "conversion_factor": 1000
+        }
+      ]
+    },
+    {
+      "name": "Air Mineral",
+      "unit_measurement": "ml",
+      "minimum_stock": 3000,
+      "packagings": [
+        {
+          "purchase_unit": "galon",
+          "conversion_factor": 19000
+        }
+      ]
+    },
+    {
+      "name": "Es Batu",
+      "unit_measurement": "gram",
+      "minimum_stock": 2000,
+      "packagings": [
+        {
+          "purchase_unit": "kg",
+          "conversion_factor": 1000
+        }
+      ]
+    },
+    {
+      "name": "Mie Instan",
+      "unit_measurement": "pcs",
+      "minimum_stock": 5,
+      "packagings": [
+        {
+          "purchase_unit": "pcs",
+          "conversion_factor": 1
+        }
+      ]
+    },
+    {
+      "name": "Telur Ayam",
+      "unit_measurement": "pcs",
+      "minimum_stock": 5,
+      "packagings": [
+        {
+          "purchase_unit": "tray",
+          "conversion_factor": 30
+        }
+      ]
+    },
+    {
+      "name": "Minyak Goreng",
+      "unit_measurement": "ml",
+      "minimum_stock": 1000,
+      "packagings": [
+        {
+          "purchase_unit": "liter",
+          "conversion_factor": 1000
+        }
+      ]
+    },
+    {
+      "name": "Beras",
+      "unit_measurement": "gram",
+      "minimum_stock": 1000,
+      "packagings": [
+        {
+          "purchase_unit": "kg",
+          "conversion_factor": 1000
+        }
+      ]
+    },
+    {
+      "name": "Bumbu Nasi Goreng",
+      "unit_measurement": "gram",
+      "minimum_stock": 200,
+      "packagings": [
+        {
+          "purchase_unit": "pack 1kg",
+          "conversion_factor": 1000
+        }
+      ]
+    },
+    {
+      "name": "Kentang Frozen",
+      "unit_measurement": "gram",
+      "minimum_stock": 1000,
+      "packagings": [
+        {
+          "purchase_unit": "kg",
+          "conversion_factor": 1000
+        }
+      ]
+    },
+    {
+      "name": "Roti Tawar",
+      "unit_measurement": "slice",
+      "minimum_stock": 8,
+      "packagings": [
+        {
+          "purchase_unit": "pack",
+          "conversion_factor": 20
+        }
+      ]
+    },
+    {
+      "name": "Margarin",
+      "unit_measurement": "gram",
+      "minimum_stock": 200,
+      "packagings": [
+        {
+          "purchase_unit": "tub 200g",
+          "conversion_factor": 200
+        }
+      ]
+    }
+  ]
+}

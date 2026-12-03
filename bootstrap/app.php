@@ -237,10 +237,17 @@ return Application::configure(basePath: dirname(__DIR__))
                 // HTTP exception.
                 if ($exception instanceof HttpExceptionInterface) {
                     $status = $exception->getStatusCode();
+                    $errorCode = $isApiRequest($request) && $request->is("api/employee/*")
+                        ? match ($status) {
+                            401 => "UNAUTHENTICATED",
+                            403 => "FORBIDDEN",
+                            default => "HTTP_ERROR",
+                        }
+                        : "HTTP_ERROR";
 
                     return response()->json(
                         [
-                            "error" => "HTTP_ERROR",
+                            "error" => $errorCode,
                             "message" => $httpErrorMessage($status),
                         ],
                         $status,

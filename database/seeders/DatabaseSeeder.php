@@ -15,9 +15,9 @@ class DatabaseSeeder extends Seeder
             UserRoleSeeder::class,
             CategorySeeder::class,
             RawMaterialSeeder::class,
-            SupplierPurchaseSeeder::class,
             ProductSeeder::class,
             StoreOperationSettingsSeeder::class,
+            SupplierPurchaseSeeder::class,
             OrderHistorySeeder::class,
         ]);
     }

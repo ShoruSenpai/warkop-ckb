@@ -6,7 +6,7 @@
 ])
 
 <div
-    class="flex flex-wrap items-center gap-1 rounded-xl bg-ckb-secondary-container p-1"
+    class="flex w-fit max-w-full flex-wrap items-center gap-1 rounded-xl bg-ckb-secondary-container p-1"
     role="group"
     aria-label="{{ $label }}"
 >
